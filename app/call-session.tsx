@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ConversationAgent } from "@sarvam/voice-agents-sdk/browser";
+import SampleCall from "./sample-call";
 import type { JudgedIdea, Line, Mark, Page } from "@/lib/types";
 
 type Stage = "ready" | "connecting" | "talking" | "judging" | "result";
@@ -17,6 +18,8 @@ const MARK_LABEL: Record<Mark, string> = {
 type Props = {
   page: Page;
   greeting: string;
+  /** Set when the book is calling back about a saved page. */
+  callbackFor?: string;
   /** What to show before the call. Call `start` from a tap, so the browser allows the microphone. */
   before: (start: () => void) => ReactNode;
   /** What to show under the result. */
@@ -25,11 +28,12 @@ type Props = {
   onMarks?: (marks: JudgedIdea[]) => void;
 };
 
-export default function CallSession({ page, greeting, before, after, onMarks }: Props) {
+export default function CallSession({ page, greeting, callbackFor, before, after, onMarks }: Props) {
   const [stage, setStage] = useState<Stage>("ready");
   const [lines, setLines] = useState<Line[]>([]);
   const [marks, setMarks] = useState<JudgedIdea[]>([]);
   const [error, setError] = useState("");
+  const [full, setFull] = useState(false);
   const agent = useRef<ConversationAgent | null>(null);
   const heard = useRef<Line[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -38,7 +42,10 @@ export default function CallSession({ page, greeting, before, after, onMarks }: 
   useEffect(
     () => () => {
       clearTimeout(timer.current);
-      agent.current?.stop().catch(() => {});
+      if (!agent.current) return;
+      finished.current = true;
+      agent.current.stop().catch(() => {});
+      release();
     },
     [],
   );
@@ -49,8 +56,27 @@ export default function CallSession({ page, greeting, before, after, onMarks }: 
     setMarks([]);
     heard.current = [];
     finished.current = false;
+    setFull(false);
     setStage("connecting");
     try {
+      // Ask for the microphone first, so a refusal doesn't use up a turn.
+      const microphone = await navigator.mediaDevices.getUserMedia({ audio: true });
+      microphone.getTracks().forEach((track) => track.stop());
+
+      const booking = await fetch("/api/calls", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ pageId: callbackFor ?? null }),
+      });
+      if (!booking.ok) {
+        const { error, reason } = await booking.json();
+        finished.current = true;
+        setStage("ready");
+        setError(error);
+        setFull(Boolean(reason));
+        return;
+      }
+
       const { ConversationAgent, BrowserAudioInterface, InteractionType } = await import(
         "@sarvam/voice-agents-sdk/browser"
       );
@@ -93,6 +119,7 @@ export default function CallSession({ page, greeting, before, after, onMarks }: 
       finished.current = true;
       await agent.current?.stop().catch(() => {});
       agent.current = null;
+      release();
       setStage("ready");
       console.error(e);
       setError(
@@ -101,6 +128,11 @@ export default function CallSession({ page, greeting, before, after, onMarks }: 
           : "The call didn't connect. Please try again in a minute.",
       );
     }
+  }
+
+  /** Tells the server the line is free. keepalive lets it finish if the page closes. */
+  function release() {
+    void fetch("/api/calls", { method: "DELETE", keepalive: true }).catch(console.error);
   }
 
   async function hangUp() {
@@ -113,6 +145,7 @@ export default function CallSession({ page, greeting, before, after, onMarks }: 
     finished.current = true;
     clearTimeout(timer.current);
     agent.current = null;
+    release();
     if (!heard.current.some((l) => l.who === "reader" && l.text.trim())) {
       setError("I couldn't hear you on that call. Check your microphone, then try again.");
       setStage("ready");
@@ -150,6 +183,7 @@ export default function CallSession({ page, greeting, before, after, onMarks }: 
   return (
     <>
       {error && <p className="error" role="alert">{error}</p>}
+      {full && <SampleCall />}
       {stage === "ready" && before(start)}
       {stage === "connecting" && <p role="status">Connecting your call...</p>}
       {stage === "talking" && (

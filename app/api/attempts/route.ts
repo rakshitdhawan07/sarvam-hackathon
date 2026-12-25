@@ -1,13 +1,10 @@
 import { getPage, saveAttempt } from "@/lib/callbacks";
 import { currentReader, isId } from "@/lib/reader";
-import { closedInProduction, failure } from "@/lib/sarvam";
+import { failure } from "@/lib/respond";
 import { parseMarks, readJson } from "@/lib/validate";
 
 /** Saves a callback's result, or the reader's correction to either result. */
 export async function PUT(request: Request) {
-  const closed = closedInProduction();
-  if (closed) return closed;
-
   const body = await readJson(request);
   const { pageId, kind } = body;
   if (!isId(pageId) || (kind !== "first" && kind !== "callback")) {
@@ -22,6 +19,6 @@ export async function PUT(request: Request) {
     await saveAttempt(pageId, kind, marks);
     return Response.json({ ok: true });
   } catch (error) {
-    return failure(error, 500);
+    return failure(error);
   }
 }

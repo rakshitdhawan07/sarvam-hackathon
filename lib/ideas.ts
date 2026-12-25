@@ -1,5 +1,6 @@
 import "server-only";
 import { quoteIsOnPage } from "./quotes";
+import { Shown } from "./respond";
 import { sarvam } from "./sarvam";
 import type { Idea } from "./types";
 
@@ -75,6 +76,6 @@ export async function findIdeas(page: string): Promise<{ ideas: Idea[]; discarde
       console.warn(`Attempt ${attempt}: idea finding failed.`, error);
     }
   }
-  if (!best) throw new Error("I couldn't pick out the ideas on this page. Please try again.");
+  if (!best) throw new Shown("I couldn't pick out the ideas on this page. Please try again.");
   return best;
 }
