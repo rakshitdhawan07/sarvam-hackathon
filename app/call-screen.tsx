@@ -62,7 +62,7 @@ export default function CallScreen() {
     finished.current = false;
     setStage("connecting");
     try {
-      const { ConversationAgent, BrowserAudioInterface, InteractionType, Role } = await import(
+      const { ConversationAgent, BrowserAudioInterface, InteractionType } = await import(
         "@sarvam/voice-agents-sdk/browser"
       );
       const session = new ConversationAgent({
@@ -77,6 +77,7 @@ export default function CallScreen() {
           interaction_type: InteractionType.CALL,
           input_sample_rate: 16000,
           output_sample_rate: 16000,
+          initial_bot_message: `Hi! It's your book, ${page.book}. I'm an AI voice. Tell me what you remember from ${page.where}. Hindi, English or a mix, whatever is easy.`,
           agent_variables: {
             book_title: page.book,
             page_label: page.where,
@@ -87,7 +88,8 @@ export default function CallScreen() {
         transcriptCallback: async (message) => {
           heard.current = [
             ...heard.current,
-            { who: message.role === Role.USER ? "reader" : "book", text: message.content },
+            // The SDK's browser build does not export Role, though its types say it does.
+            { who: (message.role as string) === "user" ? "reader" : "book", text: message.content },
           ];
           setLines(heard.current);
         },
@@ -122,9 +124,14 @@ export default function CallScreen() {
     finished.current = true;
     clearTimeout(timer.current);
     agent.current = null;
+    const retelling = heard.current.filter((l) => l.who === "reader").map((l) => l.text).join("\n").trim();
+    if (!retelling) {
+      setError("I couldn't hear you on that call. Check your microphone, then try again.");
+      setStage("reading");
+      return;
+    }
     setStage("judging");
     try {
-      const retelling = heard.current.filter((l) => l.who === "reader").map((l) => l.text).join("\n");
       const response = await fetch("/api/judge", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -172,7 +179,8 @@ export default function CallScreen() {
 
       {stage === "talking" && (
         <section>
-          <p className="status" role="status">On the call. The page is hidden, so just say what you remember.</p>
+          <p className="status" role="status">You&apos;re on the call.</p>
+          <p>The page is hidden, so just say what you remember.</p>
           <button onClick={hangUp}>Hang up</button>
         </section>
       )}
