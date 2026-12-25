@@ -6,6 +6,16 @@ export type Idea = {
   quote: string;
 };
 
-export type Mark = "remembered" | "unsure" | "not_mentioned";
+export type Line = { who: "reader" | "book"; text: string };
 
-export type JudgedIdea = { id: string; probability: number; mark: Mark };
+/**
+ * "remembered" means unaided. "nudged" means it came back only after the book
+ * asked about something specific, so it never counts as unaided recall.
+ */
+export type Mark = "remembered" | "nudged" | "unsure" | "not_mentioned";
+
+export type JudgedIdea = { id: string; mark: Mark };
+
+export type Page = { book: string; where: string; ideas: Idea[] };
+
+export const MARKS: readonly Mark[] = ["remembered", "nudged", "unsure", "not_mentioned"];

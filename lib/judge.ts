@@ -1,27 +1,33 @@
 import "server-only";
 import { sarvam } from "./sarvam";
-import type { Idea, JudgedIdea, Mark } from "./types";
+import type { Idea, JudgedIdea, Line, Mark } from "./types";
 
 /** Checked against two labelled answer sets: see scripts/test-prism.mjs. */
 const REMEMBERED_AT = 0.7;
 const NOT_MENTIONED_AT = 0.25;
 
-export function markFor(probability: number): Mark {
-  if (probability >= REMEMBERED_AT) return "remembered";
-  if (probability <= NOT_MENTIONED_AT) return "not_mentioned";
-  return "unsure";
+type YesNo = { type: "noul"; instructions: string; criteria: { true: string; false: string } };
+
+async function probabilities(state: Record<string, unknown>, questions: Record<string, YesNo>) {
+  const response = await sarvam().decisions.create({ model: "sarvam-prism", state, questions });
+  return Object.fromEntries(
+    Object.keys(questions).map((id) => {
+      const answer = response.answers[id];
+      if (!answer || !("noul" in answer)) throw new Error(`No judgement came back for ${id}.`);
+      return [id, answer.noul];
+    }),
+  );
 }
 
-/** Judges only the reader's own words, so the book's hints never count as recall. */
-export async function judgeRecall(retelling: string, ideas: Idea[]): Promise<JudgedIdea[]> {
-  const response = await sarvam().decisions.create({
-    model: "sarvam-prism",
-    state: { reader_retelling: retelling },
-    questions: Object.fromEntries(
+async function ideasIn(retelling: string, ideas: Idea[]): Promise<Record<string, number>> {
+  if (!retelling.trim()) return Object.fromEntries(ideas.map(({ id }) => [id, 0]));
+  return probabilities(
+    { reader_retelling: retelling },
+    Object.fromEntries(
       ideas.map((idea) => [
         idea.id,
         {
-          type: "noul" as const,
+          type: "noul",
           instructions: `A reader retells a book page from memory in English, Hindi or Hinglish. Does any part of the retelling mean roughly the same as this idea: "${idea.statement}" Small missing details are fine.`,
           criteria: {
             true: "Some part of the retelling carries the main point of the idea.",
@@ -30,11 +36,69 @@ export async function judgeRecall(retelling: string, ideas: Idea[]): Promise<Jud
         },
       ]),
     ),
-  });
+  );
+}
 
-  return ideas.map(({ id }) => {
-    const answer = response.answers[id];
-    if (!answer || !("noul" in answer)) throw new Error(`No judgement came back for ${id}.`);
-    return { id, probability: answer.noul, mark: markFor(answer.noul) };
+/** How sure we must be that a line gave nothing away. Below this it counts as a nudge. */
+const OPEN_PROMPT_AT = 0.7;
+/** A call has about four book lines. Anything past this counts as after a nudge. */
+const MAX_BOOK_LINES = 8;
+
+/** One request for all lines, because Prism has a per-minute request limit. */
+async function areOpenPrompts(lines: string[]) {
+  const { answers } = await sarvam().decisions.create({
+    model: "sarvam-prism",
+    state: "",
+    questions: Object.fromEntries(
+      lines.map((line, i) => [
+        `line_${i}`,
+        {
+          type: "choice" as const,
+          instructions: `A book is talking to its reader in English, Hindi or Hinglish. What kind of line is this? "${line}"`,
+          criteria: {
+            open: "A greeting, or an open prompt that fits any book, like 'Anything else?' or 'Aur kuch yaad hai?'",
+            specific: "Asks about or mentions something particular, like what someone did, how something works or a fact.",
+          },
+        },
+      ]),
+    ),
   });
+  return lines.map((_, i) => {
+    const answer = answers[`line_${i}`];
+    if (!answer || !("probabilities" in answer)) throw new Error("No judgement came back for the book's line.");
+    return (answer.probabilities as Record<string, number>).open >= OPEN_PROMPT_AT;
+  });
+}
+
+/**
+ * Index of the first thing the book said that points at the page's content.
+ * Everything the reader said before it is unaided.
+ */
+async function firstNudge(lines: Line[]) {
+  const spoken = lines.flatMap((line, i) => (line.who === "book" ? [{ i, text: line.text }] : []));
+  if (!spoken.length) return lines.length;
+  const checked = spoken.slice(0, MAX_BOOK_LINES);
+  const open = await areOpenPrompts(checked.map(({ text }) => text));
+  return checked.find((_, k) => !open[k])?.i ?? spoken[MAX_BOOK_LINES]?.i ?? lines.length;
+}
+
+function markFor(unaided: number, whole: number): Mark {
+  if (unaided >= REMEMBERED_AT) return "remembered";
+  // Half-said before the nudge: neither unaided nor clearly nudged, so ask the reader.
+  if (unaided > NOT_MENTIONED_AT) return "unsure";
+  if (whole >= REMEMBERED_AT) return "nudged";
+  return whole <= NOT_MENTIONED_AT ? "not_mentioned" : "unsure";
+}
+
+/** Judges only the reader's own words, so the book's hints never count as recall. */
+export async function judgeCall(lines: Line[], ideas: Idea[]): Promise<JudgedIdea[]> {
+  const said = (part: Line[]) => part.filter((l) => l.who === "reader").map((l) => l.text).join("\n");
+  const nudge = await firstNudge(lines);
+  const before = said(lines.slice(0, nudge));
+  const everything = said(lines);
+  const [unaided, whole] = await Promise.all([
+    ideasIn(before, ideas),
+    before === everything ? null : ideasIn(everything, ideas),
+  ]);
+  return ideas.map(({ id }) => ({ id, mark: markFor(unaided[id], (whole ?? unaided)[id]) }));
 }

@@ -31,6 +31,8 @@ Rules:
 - Only discuss ideas in your notes. If asked about anything else in the book, say you only have this page.
 ```
 
+**Call settings:** set **Eagerness to respond** to **Patient**. Otherwise the book cuts in when the reader pauses to think.
+
 Turn on the **end call** tool. Copy the organisation, workspace and app IDs into `.env.local`.
 
 Voice Agents has its own API key. Create it under **Settings → API Key** in the Voice Agents dashboard and save it as `SARVAM_VOICE_API_KEY`. The main Sarvam key is refused with a 401.

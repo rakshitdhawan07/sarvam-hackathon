@@ -1,0 +1,149 @@
+{
+ "statements": [
+  "Franklin admired the writing in the Spectator and wanted to imitate it.",
+  "He wrote short notes on each sentence and set them aside for a few days.",
+  "He then rebuilt the essays in his own words without looking at the book.",
+  "He compared his version with the original to find and correct his mistakes."
+ ],
+ "calls": [
+  {
+   "name": "the live test call (liked the style, never said imitate)",
+   "expect": [
+    "unsure",
+    "remembered",
+    "nudged",
+    "not_mentioned"
+   ],
+   "lines": [
+    [
+     "reader",
+     "फ्रैंकलिन को स्पेक्टेटर की राइटिंग बहुत पसंद आई। उसने हर सेंटेंस के छोटे नोट्स बनाए और कुछ दिन के लिए साइड में रख दिए।"
+    ],
+    [
+     "book",
+     "अच्छा, और कुछ याद है आपको?"
+    ],
+    [
+     "reader",
+     "नहीं, बस इतना ही याद है।"
+    ],
+    [
+     "book",
+     "वैसे, नोट्स बनाने के बाद उन्होंने उन essays को फिर से लिखने के लिए क्या किया था?"
+    ],
+    [
+     "reader",
+     "शायद उसने बिना किताब देखे अपने शब्दों में दोबारा लिखा।"
+    ],
+    [
+     "book",
+     "हाँ, बिल्कुल सही। उन्होंने बिना किताब देखे essays को अपने शब्दों में दोबारा लिखा और फिर original के साथ compare किया।"
+    ]
+   ]
+  },
+  {
+   "name": "more recalled after a general prompt",
+   "expect": [
+    "remembered",
+    "remembered",
+    "not_mentioned",
+    "not_mentioned"
+   ],
+   "lines": [
+    [
+     "reader",
+     "He loved how the Spectator was written and wanted to write like that."
+    ],
+    [
+     "book",
+     "Nice. Anything else?"
+    ],
+    [
+     "reader",
+     "Oh yes, he made short notes on each sentence and left them for a few days."
+    ],
+    [
+     "book",
+     "And how did he use the original at the end?"
+    ],
+    [
+     "reader",
+     "I don't remember."
+    ]
+   ]
+  },
+  {
+   "name": "book gives it away, reader just agrees",
+   "expect": [
+    "remembered",
+    "not_mentioned",
+    "not_mentioned",
+    "not_mentioned"
+   ],
+   "lines": [
+    [
+     "reader",
+     "Usko Spectator ki writing pasand thi, waisa likhna chahta tha."
+    ],
+    [
+     "book",
+     "Aur usne original ke saath kya kiya?"
+    ],
+    [
+     "reader",
+     "Pata nahi."
+    ],
+    [
+     "book",
+     "He compared his version with the original and fixed his mistakes."
+    ],
+    [
+     "reader",
+     "Haan, okay, theek hai."
+    ]
+   ]
+  },
+  {
+   "name": "book skips the general prompt",
+   "expect": [
+    "not_mentioned",
+    "not_mentioned",
+    "not_mentioned",
+    "nudged"
+   ],
+   "lines": [
+    [
+     "reader",
+     "Kuch khaas yaad nahi aa raha."
+    ],
+    [
+     "book",
+     "Usne apni galtiyan kaise dhoondi?"
+    ],
+    [
+     "reader",
+     "Original se milaya aur galtiyan theek ki."
+    ]
+   ]
+  },
+  {
+   "name": "everything unaided",
+   "expect": [
+    "remembered",
+    "remembered",
+    "remembered",
+    "remembered"
+   ],
+   "lines": [
+    [
+     "reader",
+     "He admired the Spectator's writing and wanted to imitate it. He wrote short notes on each sentence and put them away for a few days. Then he rewrote the essays in his own words without looking. Finally he compared them with the original and corrected his mistakes."
+    ],
+    [
+     "book",
+     "You explained all of it well. Bye!"
+    ]
+   ]
+  }
+ ]
+}
