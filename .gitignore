@@ -1,0 +1,12 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel
+/samples/private/
+# local notes, not for the public repo
+/research.md
+/grill-me.md
+/PLAN.md

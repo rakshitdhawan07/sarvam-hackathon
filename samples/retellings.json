@@ -1,0 +1,22 @@
+[
+  {"text":"Franklin ko Spectator ki writing bahut pasand aayi aur woh waisa hi likhna chahta tha.","expect":[1,0,0,0]},
+  {"text":"Usne har sentence ke chhote notes banaye aur kuch din ke liye side mein rakh diye.","expect":[0,1,0,0]},
+  {"text":"Phir bina kitaab dekhe usne poora essay apne words mein dobara likha.","expect":[0,0,1,0]},
+  {"text":"End mein usne apna version original se compare kiya aur apni galtiyan theek ki.","expect":[0,0,0,1]},
+  {"text":"He liked the magazine's style so he made short notes, waited some days, rewrote it from memory and checked it against the original to fix errors.","expect":[1,1,1,1]},
+  {"text":"उसने छोटे नोट्स बनाए, कुछ दिन रुका, फिर बिना देखे अपने शब्दों में लिखा।","expect":[0,1,1,0]},
+  {"text":"Woh ek kitaab ke baare mein tha, Spectator naam ki. Mujhe aur kuch yaad nahi.","expect":[0,0,0,0]},
+  {"text":"Franklin ne writing seekhi thi kaise bhi karke, exact yaad nahi hai.","expect":[0,0,0,0]},
+  {"text":"Usne kitaab saamne rakh kar word by word copy kiya.","expect":[0,0,0,0]},
+  {"text":"उसे लिखने का तरीका बहुत अच्छा लगा और वह उसकी नकल करना चाहता था।","expect":[1,0,0,0]},
+  {"text":"Matlab, pehle points likhe, phir do teen din baad bina dekhe wapas likhne ki koshish ki.","expect":[0,1,1,0]},
+  {"text":"He checked what he wrote with the real one and saw where he went wrong.","expect":[0,0,0,1]},
+  {"text":"Usko style mast laga, copy karna tha waisa style. Aur baad mein original se match karke mistakes sudhari.","expect":[1,0,0,1]},
+  {"text":"Kitaab band karke apni language mein poora likh daala.","expect":[0,0,1,0]},
+  {"text":"He bought a book, read it many times and enjoyed it.","expect":[0,0,0,0]},
+  {"text":"उसने अपनी लिखी हुई चीज़ को असली से मिलाया और गलतियाँ सुधारीं।","expect":[0,0,0,1]},
+  {"text":"Aaj mausam accha hai, main office ja raha hoon.","expect":[0,0,0,0]},
+  {"text":"Notes banaye the har line ke, phir unko chhod diya kuch dino ke liye, aur end mein original dekh kar corrections kiye.","expect":[0,1,0,1]},
+  {"text":"Usne kabhi original se compare nahi kiya, bas likhta gaya.","expect":[0,0,0,0]},
+  {"text":"Memory se likha, bina book khole, jo words mind mein aaye unhi mein.","expect":[0,0,1,0]}
+]

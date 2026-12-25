@@ -1,0 +1,47 @@
+import { findIdeas } from "@/lib/ideas";
+import { closedInProduction, failure, sarvam } from "@/lib/sarvam";
+
+export const maxDuration = 120;
+const DONE = new Set(["completed", "partially_completed", "failed", "rejected"]);
+const TYPES = new Set(["image/jpeg", "image/png", "application/pdf"]);
+
+/** Page photo in, page text and checked ideas out. */
+export async function POST(request: Request) {
+  const closed = closedInProduction();
+  if (closed) return closed;
+
+  const file = (await request.formData()).get("page");
+  if (!(file instanceof File) || !TYPES.has(file.type) || file.size > 10 * 1024 * 1024) {
+    return Response.json({ error: "Send a JPG, PNG or PDF under 10 MB." }, { status: 400 });
+  }
+
+  try {
+    const { docAi } = sarvam();
+    const job = await docAi.parse({ file: [file], language: "en-IN", output_format: "md", auto_orient: true });
+    const deadline = Date.now() + 90_000;
+    let status: string = job.status;
+    while (!DONE.has(status)) {
+      if (Date.now() > deadline) throw new Error("Reading the page took too long. Please try again.");
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      status = (await docAi.getStatus(job.job_id)).status;
+    }
+    if (status === "failed" || status === "rejected") {
+      throw new Error("The page could not be read. Try a flatter, brighter photo.");
+    }
+
+    const results = (await docAi.getResults(job.job_id)) as unknown as {
+      documents: { pages: { blocks: { text?: string; reading_order: number }[] }[] }[];
+    };
+    const text = results.documents
+      .flatMap((doc) => doc.pages)
+      .map((page) =>
+        [...page.blocks].sort((a, b) => a.reading_order - b.reading_order).map((b) => b.text ?? "").join("\n"),
+      )
+      .join("\n\n")
+      .trim();
+    if (!text) throw new Error("No text was found on this page.");
+    return Response.json({ text, ...(await findIdeas(text)) });
+  } catch (error) {
+    return failure(error);
+  }
+}
