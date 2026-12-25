@@ -8,8 +8,17 @@ async function connect(): Promise<Query> {
   const url = process.env.DATABASE_URL;
   if (url) {
     const { default: postgres } = await import("postgres");
-    // Supabase's pooled connections do not support prepared statements.
-    const sql = postgres(url, { prepare: false, max: 3, onnotice: () => {} });
+    const options = {
+      // Supabase's transaction pooler has no prepared statements, and it hangs when
+      // the driver sends several queries down one connection without waiting.
+      prepare: false,
+      max_pipeline: 1,
+      max: 3,
+      idle_timeout: 20,
+      connect_timeout: 10,
+      onnotice: () => {},
+    };
+    const sql = postgres(url, options);
     await sql.unsafe(SCHEMA);
     return async (text, params = []) => [...(await sql.unsafe(text, params as never[]))] as never;
   }
