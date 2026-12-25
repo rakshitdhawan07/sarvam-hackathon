@@ -1,0 +1,22 @@
+{
+  "statements": [
+    "Most of the forgetting happens in the first day after reading.",
+    "Rereading makes people feel confident without helping them remember.",
+    "Explaining an idea to someone else shows you what you have not understood.",
+    "Sleep helps the brain keep what it learned that day."
+  ],
+  "samples": [
+    {"text":"Pehle hi din mein hum sabse zyada bhool jaate hain.","expect":[1,0,0,0]},
+    {"text":"Baar baar padhne se lagta hai ki yaad ho gaya, par asal mein hota nahi.","expect":[0,1,0,0]},
+    {"text":"Kisi ko samjhao toh pata chalta hai ki khud ko kya nahi aata.","expect":[0,0,1,0]},
+    {"text":"नींद लेने से दिन में सीखी हुई बातें याद रहती हैं।","expect":[0,0,0,1]},
+    {"text":"We forget most of it within a day, and good sleep helps hold on to it.","expect":[1,0,0,1]},
+    {"text":"दोबारा पढ़ने से बस आत्मविश्वास बढ़ता है, याददाश्त नहीं। दूसरों को समझाने से अपनी कमी पता चलती है।","expect":[0,1,1,0]},
+    {"text":"Yaad rakhne ke baare mein kuch tha, neend ka bhi zikr tha shayad.","expect":[0,0,0,0]},
+    {"text":"Baar baar padhna sabse accha tareeka hai yaad rakhne ka.","expect":[0,0,0,0]},
+    {"text":"Ek din mein zyada tar cheezein gayab, dobara padhna fake confidence deta hai, dost ko samjhao toh gaps dikhte hain, aur neend zaroori hai memory ke liye.","expect":[1,1,1,1]},
+    {"text":"Padhai karte waqt phone door rakhna chahiye.","expect":[0,0,0,0]},
+    {"text":"Dost ko sikhane ki koshish ki toh samajh aaya kahan atak raha hoon.","expect":[0,0,1,0]},
+    {"text":"Raat ko theek se so jao, dimaag cheezein save kar leta hai.","expect":[0,0,0,1]}
+  ]
+}

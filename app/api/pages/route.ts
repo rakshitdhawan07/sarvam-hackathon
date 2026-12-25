@@ -1,4 +1,5 @@
 import { findIdeas } from "@/lib/ideas";
+import { bookText, printedPageNumber, type Block } from "@/lib/page-text";
 import { closedInProduction, failure, sarvam } from "@/lib/sarvam";
 
 export const maxDuration = 120;
@@ -30,17 +31,13 @@ export async function POST(request: Request) {
     }
 
     const results = (await docAi.getResults(job.job_id)) as unknown as {
-      documents: { pages: { blocks: { text?: string; reading_order: number }[] }[] }[];
+      documents: { pages: { blocks: Block[] }[] }[];
     };
-    const text = results.documents
-      .flatMap((doc) => doc.pages)
-      .map((page) =>
-        [...page.blocks].sort((a, b) => a.reading_order - b.reading_order).map((b) => b.text ?? "").join("\n"),
-      )
-      .join("\n\n")
-      .trim();
+    const pages = results.documents.flatMap((doc) => doc.pages);
+    const text = pages.map((page) => bookText(page.blocks)).join("\n\n").trim();
+    const pageNumber = pages.length === 1 ? printedPageNumber(pages[0].blocks) : null;
     if (!text) throw new Error("No text was found on this page.");
-    return Response.json({ text, ...(await findIdeas(text)) });
+    return Response.json({ text, pageNumber, ...(await findIdeas(text)) });
   } catch (error) {
     return failure(error);
   }

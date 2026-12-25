@@ -9,14 +9,14 @@ export async function GET() {
   const closed = closedInProduction();
   if (closed) return closed;
 
-  const { SARVAM_API_KEY, SARVAM_ORG_ID, SARVAM_WORKSPACE_ID, SARVAM_APP_ID } = process.env;
-  if (!SARVAM_API_KEY || !SARVAM_ORG_ID || !SARVAM_WORKSPACE_ID || !SARVAM_APP_ID) {
+  const { SARVAM_VOICE_API_KEY, SARVAM_ORG_ID, SARVAM_WORKSPACE_ID, SARVAM_APP_ID } = process.env;
+  if (!SARVAM_VOICE_API_KEY || !SARVAM_ORG_ID || !SARVAM_WORKSPACE_ID || !SARVAM_APP_ID) {
     return Response.json({ error: "Voice agent settings are missing in .env.local." }, { status: 500 });
   }
 
   try {
     const url = `https://apps.sarvam.ai/api/app-runtime/orgs/${SARVAM_ORG_ID}/workspaces/${SARVAM_WORKSPACE_ID}/apps/${SARVAM_APP_ID}/url?interaction_type=call`;
-    const upstream = await fetch(url, { headers: { "X-API-Key": SARVAM_API_KEY }, cache: "no-store" });
+    const upstream = await fetch(url, { headers: { "X-API-Key": SARVAM_VOICE_API_KEY }, cache: "no-store" });
     const headers = new Headers({
       "content-type": upstream.headers.get("content-type") ?? "application/json",
       "cache-control": "no-store",

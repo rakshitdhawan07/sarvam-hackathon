@@ -46,7 +46,7 @@ export default function CallScreen() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       if (!data.ideas.length) throw new Error("I couldn't find clear ideas on this page. Try another one.");
-      setPage({ book: "your book", where: "the page you just read", text: data.text, ideas: data.ideas });
+      setPage({ book: "your book", where: data.pageNumber ? `page ${data.pageNumber}` : "the page you just read", text: data.text, ideas: data.ideas });
     } catch (e) {
       setError(e instanceof Error ? e.message : "That page didn't work.");
     } finally {

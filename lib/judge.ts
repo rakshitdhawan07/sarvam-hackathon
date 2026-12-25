@@ -2,9 +2,9 @@ import "server-only";
 import { sarvam } from "./sarvam";
 import type { Idea, JudgedIdea, Mark } from "./types";
 
-/** Provisional. Set these from hand-labelled answers: see scripts/test-prism.mjs. */
+/** Checked against two labelled answer sets: see scripts/test-prism.mjs. */
 const REMEMBERED_AT = 0.7;
-const NOT_MENTIONED_AT = 0.3;
+const NOT_MENTIONED_AT = 0.25;
 
 export function markFor(probability: number): Mark {
   if (probability >= REMEMBERED_AT) return "remembered";
@@ -22,10 +22,10 @@ export async function judgeRecall(retelling: string, ideas: Idea[]): Promise<Jud
         idea.id,
         {
           type: "noul" as const,
-          instructions: `A reader is retelling a book page from memory, in English, Hindi or a mix. Did they express this idea in their own words: "${idea.statement}"`,
+          instructions: `A reader retells a book page from memory in English, Hindi or Hinglish. Does any part of the retelling mean roughly the same as this idea: "${idea.statement}" Small missing details are fine.`,
           criteria: {
-            true: "The retelling conveys the core of this idea, even loosely or in another language.",
-            false: "The retelling leaves this idea out, contradicts it, or only names the topic.",
+            true: "Some part of the retelling carries the main point of the idea.",
+            false: "No part carries the main point, or the retelling says the opposite.",
           },
         },
       ]),

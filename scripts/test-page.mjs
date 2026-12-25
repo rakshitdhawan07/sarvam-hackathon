@@ -17,6 +17,6 @@ await Promise.all(
     const data = await r.json();
     console.log(`\n=== ${basename(path)} (${((Date.now() - started) / 1000).toFixed(1)}s)`);
     if (!r.ok) return console.log("FAILED:", data.error);
-    console.log(data.text, "\n\nIdeas:", data.ideas, "\nDiscarded, quote not on page:", data.discarded);
+    console.log(data.text, "\n\nPrinted page number:", data.pageNumber, "\nIdeas:", data.ideas, "\nDiscarded, quote not on page:", data.discarded);
   }),
 );
