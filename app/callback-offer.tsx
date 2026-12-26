@@ -4,6 +4,7 @@ import { useState } from "react";
 import { callTime } from "@/lib/format";
 import { allowRinging } from "@/lib/subscribe";
 import type { JudgedIdea, Page } from "@/lib/types";
+import { PhoneIcon } from "./icons";
 
 const CANT_RING = {
   "install-first": "On iPhone, books can only ring from the Home Screen: tap Share, then Add to Home Screen, and open Kitaab Calling from there next time.",
@@ -53,12 +54,12 @@ export default function CallbackOffer({ page, marks, saved, onSaved }: Props) {
     <div className="offer">
       {!saved && (
         <>
-          <h3>Will it still be there in two days?</h3>
+          <h2>Will it still be there in two days?</h2>
           <p>Let your book call you back and find out. It keeps these ideas and your result, not your voice or what you said.</p>
-          <button className="primary" onClick={accept} disabled={busy}>{busy ? "Saving..." : "Call me in two days"}</button>
+          <button className="button primary" onClick={accept} disabled={busy}><PhoneIcon />{busy ? "Saving..." : "Call me in two days"}</button>
         </>
       )}
-      {message && <p role="status">{message}</p>}
+      {message && <p className="offer-message" role="status">{message}</p>}
     </div>
   );
 }

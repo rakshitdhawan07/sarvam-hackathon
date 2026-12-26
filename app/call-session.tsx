@@ -2,18 +2,15 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ConversationAgent } from "@sarvam/voice-agents-sdk/browser";
-import SampleCall from "./sample-call";
-import type { JudgedIdea, Line, Mark, Page } from "@/lib/types";
+import type { JudgedIdea, Line, Page } from "@/lib/types";
+import LiveCall from "./live-call";
+import Results from "./results";
 
 type Stage = "ready" | "connecting" | "talking" | "judging" | "result";
 
 const MAX_CALL_MS = 3 * 60 * 1000;
-const MARK_LABEL: Record<Mark, string> = {
-  remembered: "Remembered on your own",
-  nudged: "Came back with a nudge",
-  unsure: "Not sure I heard this",
-  not_mentioned: "Didn't come up",
-};
+/** `full` means every line is busy or a limit was reached, so trying again won't help yet. */
+export type Ready = { start: () => void; error: string; full: boolean };
 
 type Props = {
   page: Page;
@@ -21,7 +18,7 @@ type Props = {
   /** Set when the book is calling back about a saved page. */
   callbackFor?: string;
   /** What to show before the call. Call `start` from a tap, so the browser allows the microphone. */
-  before: (start: () => void) => ReactNode;
+  before: (ready: Ready) => ReactNode;
   /** What to show under the result. */
   after: (marks: JudgedIdea[], restart: () => void) => ReactNode;
   /** Runs when marks arrive and whenever the reader corrects one. */
@@ -38,6 +35,18 @@ export default function CallSession({ page, greeting, callbackFor, before, after
   const heard = useRef<Line[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const finished = useRef(false);
+  const view = useRef<HTMLDivElement>(null);
+  const shown = useRef<Stage>("ready");
+
+  // Each stage replaces the whole screen, so start it from the top, or from what went wrong,
+  // and move keyboard focus with it.
+  useEffect(() => {
+    if (shown.current === stage) return;
+    shown.current = stage;
+    view.current?.focus({ preventScroll: true });
+    scrollTo({ top: 0, behavior: "instant" });
+    view.current?.querySelector("[role=alert]")?.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [stage]);
 
   useEffect(
     () => () => {
@@ -182,48 +191,16 @@ export default function CallSession({ page, greeting, callbackFor, before, after
   }
 
   return (
-    <>
-      {error && <p className="error" role="alert">{error}</p>}
-      {full && <SampleCall />}
-      {stage === "ready" && before(start)}
-      {stage === "connecting" && <p role="status">Connecting your call...</p>}
-      {stage === "talking" && (
-        <section>
-          <p role="status">You&apos;re on the call.</p>
-          <p>The page is hidden, so just say what you remember.</p>
-          <button onClick={hangUp}>Hang up</button>
-        </section>
+    <div ref={view} tabIndex={-1} className="view">
+      {stage === "ready" && before({ start, error, full })}
+      {(stage === "connecting" || stage === "talking" || stage === "judging") && (
+        <LiveCall stage={stage} book={page.book} lines={lines} seconds={MAX_CALL_MS / 1000} onHangUp={hangUp} />
       )}
-      {stage === "judging" && <p role="status">Thinking about what you said...</p>}
-      {stage === "result" && !marks.length && <button className="primary" onClick={judge}>Check again</button>}
-      {stage === "result" && marks.length > 0 && (
-        <section>
-          <h2>What stayed with you</h2>
-          <ul className="ideas">
-            {marks.map((m) => {
-              const idea = page.ideas.find((i) => i.id === m.id)!;
-              return (
-                <li key={m.id} data-mark={m.mark}>
-                  <strong>{MARK_LABEL[m.mark]}</strong>
-                  <p>{idea.statement}</p>
-                  <p className="quote">&ldquo;{idea.quote}&rdquo;</p>
-                  {(m.mark === "unsure" || m.mark === "not_mentioned") && (
-                    <button onClick={() => correct(m.id)}>I did say this</button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+      {stage === "result" && (
+        <Results page={page} marks={marks} lines={lines} error={error} onCorrect={correct} onCheckAgain={judge}>
           {after(marks, () => { setStage("ready"); setLines([]); })}
-        </section>
+        </Results>
       )}
-      {lines.length > 0 && stage !== "ready" && (
-        <section className="transcript" aria-label="Transcript">
-          {lines.map((l, i) => (
-            <p key={i}><b>{l.who === "reader" ? "You" : "Book"}:</b> {l.text}</p>
-          ))}
-        </section>
-      )}
-    </>
+    </div>
   );
 }

@@ -3,6 +3,7 @@ import { listPages, type SavedPage } from "@/lib/callbacks";
 import { callTime } from "@/lib/format";
 import { currentReader } from "@/lib/reader";
 import CallScreen from "./call-screen";
+import { PhoneIcon } from "./icons";
 
 async function waitingPages(): Promise<SavedPage[]> {
   const reader = await currentReader();
@@ -17,22 +18,21 @@ export default async function Home() {
   const now = new Date();
   return (
     <main>
-      <h1>Kitaab Calling</h1>
-      <p className="lead">Read the page. Put it away. Then tell the book what you remember.</p>
-      {waiting.length > 0 && (
-        <ul className="waiting" aria-label="Your callbacks">
-          {waiting.map((page) => (
-            <li key={page.id}>
-              {page.dueAt <= now ? (
-                <Link href={`/call/${page.id}`}>{page.book} is calling. Answer</Link>
-              ) : (
-                <>{page.book} will call on {callTime(page.dueAt)}</>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      <CallScreen />
+      <CallScreen
+        waiting={waiting.length > 0 && (
+          <ul className="waiting" aria-label="Your callbacks">
+            {waiting.map((page) => (
+              <li key={page.id}>
+                {page.dueAt <= now ? (
+                  <Link className="due" href={`/call/${page.id}`}><PhoneIcon /><span><b>{page.book}</b> is calling. Answer</span></Link>
+                ) : (
+                  <span><b>{page.book}</b> will call on {callTime(page.dueAt)}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      />
     </main>
   );
 }
