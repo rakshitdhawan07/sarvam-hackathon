@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { demo } from "@/lib/demo";
+import { shrinkForUpload } from "@/lib/shrink";
 import type { JudgedIdea, Page } from "@/lib/types";
 import CallSession from "./call-session";
 import CallbackOffer from "./callback-offer";
@@ -25,10 +26,11 @@ export default function CallScreen() {
     setError("");
     try {
       const form = new FormData();
-      form.set("page", file);
+      form.set("page", await shrinkForUpload(file));
       const response = await fetch("/api/pages", { method: "POST", body: form });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
+      // The host's own errors, such as a timeout, are not JSON.
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data) throw new Error(data?.error ?? "That page didn't work. Please try again.");
       if (!data.ideas.length) throw new Error("I couldn't find clear ideas on this page. Try another one.");
       setPage({
         book: "",
