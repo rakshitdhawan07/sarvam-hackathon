@@ -28,14 +28,22 @@ export async function saveSubscription(readerId: string, s: Subscription) {
   );
 }
 
-/** Rings every device this reader allowed. Returns how many accepted it. */
+/** Push services want a contact address for the sender. The live site uses its own. */
+function contact() {
+  const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return site ? `https://${site}` : process.env.VAPID_SUBJECT;
+}
+
+/** Rings every device this reader allowed. Returns how many accepted it, and why others didn't. */
 async function ring(readerId: string, payload: { title: string; body: string; url: string; tag: string }) {
   const devices = await query<{ endpoint: string; p256dh: string; auth: string }>(
     `select endpoint, p256dh, auth from push_subscriptions where reader_id = $1::uuid`,
     [readerId],
   );
-  const { NEXT_PUBLIC_VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey, VAPID_SUBJECT: subject } = process.env;
+  const { NEXT_PUBLIC_VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey } = process.env;
+  const subject = contact();
   if (!publicKey || !privateKey || !subject) throw new Error("Notification keys are not set.");
+  const problems: string[] = [];
   const sent = await Promise.all(
     devices.map(async (d) => {
       try {
@@ -46,7 +54,8 @@ async function ring(readerId: string, payload: { title: string; body: string; ur
         );
         return true;
       } catch (error) {
-        const code = (error as { statusCode?: number }).statusCode;
+        const { statusCode: code, body, message } = error as { statusCode?: number; body?: string; message?: string };
+        problems.push(`${code ?? "not sent"}: ${(body || message || "").slice(0, 120)}`);
         if (code === 404 || code === 410) {
           await query(`delete from push_subscriptions where endpoint = $1::text`, [d.endpoint]);
         } else {
@@ -56,12 +65,12 @@ async function ring(readerId: string, payload: { title: string; body: string; ur
       }
     }),
   );
-  return sent.filter(Boolean).length;
+  return { reached: sent.filter(Boolean).length, problems };
 }
 
 const MAX_TRIES = 5;
 
-/** Rings everyone whose book is due. Claiming rows first means nobody is rung twice. */
+/** Rings everyone whose book is due. Claiming rows first means nobody is rung twice. Only the scheduler sees problems. */
 export async function ringDueReaders() {
   const due = await query<{ id: string; reader_id: string; book: string }>(
     `update pages set notified_at = now(), notify_tries = notify_tries + 1
@@ -76,15 +85,15 @@ export async function ringDueReaders() {
   );
   const results = await Promise.all(
     due.map(async (p) => {
-      const reached = await ring(p.reader_id, {
+      const { reached, problems } = await ring(p.reader_id, {
         title: "Your book is calling",
         body: `${p.book} wants to know what stayed with you.`,
         url: `/call/${p.id}`,
         tag: p.id,
-      }).catch((error) => (console.error(error), 0));
+      }).catch((error: Error) => (console.error(error), { reached: 0, problems: [error.message] }));
       if (!reached) await query(`update pages set notified_at = null where id = $1::uuid`, [p.id]);
-      return reached > 0;
+      return { rung: reached > 0, problems };
     }),
   );
-  return { due: due.length, rung: results.filter(Boolean).length };
+  return { due: due.length, rung: results.filter((r) => r.rung).length, problems: results.flatMap((r) => r.problems) };
 }

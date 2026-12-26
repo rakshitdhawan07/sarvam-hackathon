@@ -39,35 +39,48 @@ async function ideasIn(retelling: string, ideas: Idea[]): Promise<Record<string,
   );
 }
 
-/** How sure we must be that a line gave nothing away. Below this it counts as a nudge. */
-const OPEN_PROMPT_AT = 0.7;
-/** A call has about four book lines. Anything past this counts as after a nudge. */
-const MAX_BOOK_LINES = 8;
+/** How sure both questions must be that a line gave nothing away. Below this it counts as a nudge. */
+const OPEN_PROMPT_AT = 0.75;
+/** A call has about four book lines, more if the reader pauses often. Anything past this counts as after a nudge. */
+const MAX_BOOK_LINES = 12;
+
+const LINE_KIND = "A book is talking to its reader in English, Hindi or Hinglish. What kind of line is this?";
+/** Either question alone lets some vague hints through, but they miss different ones, so both must agree. */
+const OPEN_CHECKS: Record<string, string>[] = [
+  {
+    open: "Names no topic at all. It fits any book, like 'Anything else?', 'Aur kuch yaad hai?', 'Take your time' or a greeting.",
+    specific:
+      "Names a topic, person, thing or step, even as a vague hint, like 'Kisaan ke baare mein bhi kuch tha, yaad hai?' or 'What about the war?'",
+  },
+  {
+    open: "General talk: greeting, encouraging, waiting, or asking if there is anything more.",
+    hint: "Brings up a subject from the book, such as a person, object, place, event or idea, even briefly.",
+    question: "Asks what happened, who, how or why about something in the book.",
+  },
+];
 
 /** One request for all lines, because Prism has a per-minute request limit. */
 async function areOpenPrompts(lines: string[]) {
+  if (!lines.length) return [];
   const { answers } = await sarvam().decisions.create({
     model: "sarvam-prism",
     state: "",
     questions: Object.fromEntries(
-      lines.map((line, i) => [
-        `line_${i}`,
-        {
-          type: "choice" as const,
-          instructions: `A book is talking to its reader in English, Hindi or Hinglish. What kind of line is this? "${line}"`,
-          criteria: {
-            open: "A greeting, or an open prompt that fits any book, like 'Anything else?' or 'Aur kuch yaad hai?'",
-            specific: "Asks about or mentions something particular, like what someone did, how something works or a fact.",
-          },
-        },
-      ]),
+      lines.flatMap((line, i) =>
+        OPEN_CHECKS.map((criteria, k) => [
+          `line_${i}_${k}`,
+          { type: "choice" as const, instructions: `${LINE_KIND} "${line}"`, criteria },
+        ]),
+      ),
     ),
   });
-  return lines.map((_, i) => {
-    const answer = answers[`line_${i}`];
-    if (!answer || !("probabilities" in answer)) throw new Error("No judgement came back for the book's line.");
-    return (answer.probabilities as Record<string, number>).open >= OPEN_PROMPT_AT;
-  });
+  return lines.map((_, i) =>
+    OPEN_CHECKS.every((_, k) => {
+      const answer = answers[`line_${i}_${k}`];
+      if (!answer || !("probabilities" in answer)) throw new Error("No judgement came back for the book's line.");
+      return (answer.probabilities as Record<string, number>).open >= OPEN_PROMPT_AT;
+    }),
+  );
 }
 
 /**
@@ -75,7 +88,8 @@ async function areOpenPrompts(lines: string[]) {
  * Everything the reader said before it is unaided.
  */
 async function firstNudge(lines: Line[]) {
-  const spoken = lines.flatMap((line, i) => (line.who === "book" ? [{ i, text: line.text }] : []));
+  // The app writes the greeting that opens every call, so it can't be a hint.
+  const spoken = lines.flatMap((line, i) => (line.who === "book" && i > 0 ? [{ i, text: line.text }] : []));
   if (!spoken.length) return lines.length;
   const checked = spoken.slice(0, MAX_BOOK_LINES);
   const open = await areOpenPrompts(checked.map(({ text }) => text));

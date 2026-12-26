@@ -77,9 +77,10 @@ export default function CallSession({ page, greeting, callbackFor, before, after
         return;
       }
 
-      const { ConversationAgent, BrowserAudioInterface, InteractionType } = await import(
-        "@sarvam/voice-agents-sdk/browser"
-      );
+      const [{ ConversationAgent, InteractionType }, { CallAudio }] = await Promise.all([
+        import("@sarvam/voice-agents-sdk/browser"),
+        import("@/lib/call-audio"),
+      ]);
       const session = new ConversationAgent({
         apiKey: "kept-on-server",
         baseUrl: `${location.origin}/api/voice/`,
@@ -99,7 +100,7 @@ export default function CallSession({ page, greeting, callbackFor, before, after
             ideas: page.ideas.map((idea, i) => `${i + 1}. ${idea.statement}`).join("\n"),
           },
         },
-        audioInterface: new BrowserAudioInterface(),
+        audioInterface: new CallAudio(),
         transcriptCallback: async (message) => {
           heard.current = [
             ...heard.current,

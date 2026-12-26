@@ -144,6 +144,68 @@
      "You explained all of it well. Bye!"
     ]
    ]
+  },
+  {
+   "name": "book waits patiently through pauses",
+   "expect": [
+    "remembered",
+    "remembered",
+    "not_mentioned",
+    "not_mentioned"
+   ],
+   "lines": [
+    [
+     "reader",
+     "Franklin ko Spectator ki writing bahut achhi lagi, aur woh..."
+    ],
+    [
+     "book",
+     "आराम से सोचिए।"
+    ],
+    [
+     "reader",
+     "woh waisa hi likhna chahta tha."
+    ],
+    [
+     "book",
+     "Take your time."
+    ],
+    [
+     "reader",
+     "Phir usne har sentence ke chhote notes banaye aur kuch din ke liye side mein rakh diye."
+    ],
+    [
+     "book",
+     "Anything else?"
+    ],
+    [
+     "reader",
+     "Nahi, bas."
+    ]
+   ]
+  },
+  {
+   "name": "book hints at the topic without asking about it",
+   "expect": [
+    "remembered",
+    "not_mentioned",
+    "not_mentioned",
+    "nudged"
+   ],
+   "lines": [
+    [
+     "reader",
+     "He admired the Spectator's writing and wanted to imitate it."
+    ],
+    [
+     "book",
+     "एक और बात थी, original किताब के बारे में। वो याद है?"
+    ],
+    [
+     "reader",
+     "Haan, usne apna version original se compare karke galtiyan theek ki."
+    ]
+   ]
   }
  ]
 }

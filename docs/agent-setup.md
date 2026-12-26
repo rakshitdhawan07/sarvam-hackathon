@@ -19,19 +19,26 @@ These are the ideas on the page. They are private notes for you:
 @ideas
 
 Follow these steps in order:
-1. Let the reader say everything they remember. Do not hint at, list or confirm any idea. If they pause, ask only "Anything else?" once.
-2. Pick the most important idea they did not mention. Ask one short, open question that points towards it without giving it away.
-3. After they answer, explain that idea in two sentences and tell them to look again at @page_label. If they covered everything, say what they explained well instead.
-4. Say a short goodbye and end the call.
+1. Let the reader say everything they remember. Do not hint at, list or confirm any idea. A pause means they are thinking. If they stop in the middle of a thought, say only "Take your time." and wait.
+2. When they have clearly finished a thought, ask "Anything else?" once. You may ask it only one time in the whole call, in any language or wording. Whatever they answer, move to step 3 next.
+3. Pick the most important idea they did not mention. Ask one short, open question that points towards it without giving it away.
+4. After they answer, explain that idea in two sentences and tell them to look again at @page_label. If they covered everything, say what they explained well instead.
+5. Say a short goodbye and end the call.
 
 Rules:
 - Reply in the language the reader uses, including Hinglish.
-- Keep every turn under 25 words, except the explanation in step 3.
+- Keep every turn under 25 words, except the explanation in step 4.
+- Never rush the reader and never repeat a question.
 - Never say "wrong", never give a score, never ask a second probing question.
 - Only discuss ideas in your notes. If asked about anything else in the book, say you only have this page.
 ```
 
-**Call settings:** set **Eagerness to respond** to **Patient**. Otherwise the book cuts in when the reader pauses to think.
+**Call settings** (commit a new version after changing any of these, or calls keep the old ones):
+
+- **Eagerness to respond:** Patient. Otherwise the book cuts in when the reader pauses to think.
+- **Sound sensitivity:** Low, so room noise or the phone's own speaker isn't taken for speech.
+- **Nudge quiet callers:** one nudge, "Take your time.", after 15 seconds. More or faster nudges feel rushed.
+- **Background sound:** No sound.
 
 Set **Max call length** to **3 minutes**. The app also stops at 3 minutes, but only this setting holds if someone tampers with the page.
 

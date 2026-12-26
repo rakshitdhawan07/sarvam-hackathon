@@ -15,12 +15,21 @@ async function connect(): Promise<Query> {
       max_pipeline: 1,
       max: 3,
       idle_timeout: 20,
-      connect_timeout: 10,
+      connect_timeout: 6,
       onnotice: () => {},
     };
     const sql = postgres(url, options);
-    await sql.unsafe(SCHEMA);
-    return async (text, params = []) => [...(await sql.unsafe(text, params as never[]))] as never;
+    // A query that never got a connection was never sent, so repeating it is safe.
+    const run = async (text: string, params: unknown[] = [], retries = 2): Promise<Row[]> => {
+      try {
+        return [...(await sql.unsafe(text, params as never[]))];
+      } catch (error) {
+        if (retries && (error as { code?: string }).code === "CONNECT_TIMEOUT") return run(text, params, retries - 1);
+        throw error;
+      }
+    };
+    await run(SCHEMA);
+    return async (text, params) => (await run(text, params)) as never;
   }
   if (process.env.NODE_ENV === "production") throw new Error("DATABASE_URL is not set.");
   // Same SQL, in a local folder, so development needs no account.
