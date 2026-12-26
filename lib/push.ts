@@ -1,5 +1,6 @@
 import "server-only";
-import webpush from "web-push";
+// Version 4 has no default export, though its types say it does.
+import { sendNotification } from "web-push";
 import { query } from "./db";
 
 export type Subscription = { endpoint: string; keys: { p256dh: string; auth: string } };
@@ -47,7 +48,7 @@ async function ring(readerId: string, payload: { title: string; body: string; ur
   const sent = await Promise.all(
     devices.map(async (d) => {
       try {
-        await webpush.sendNotification(
+        await sendNotification(
           { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },
           JSON.stringify(payload),
           { vapidDetails: { subject, publicKey, privateKey }, TTL: 6 * 60 * 60, urgency: "high", timeout: 10_000 },
