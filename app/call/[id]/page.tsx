@@ -15,6 +15,7 @@ export default async function CallPage({ params }: { params: Promise<{ id: strin
         page={{ book: page.book, where: page.where, ideas: page.ideas }}
         first={page.first ?? []}
         done={page.callback}
+        preview={page.preview}
       />
     </main>
   );

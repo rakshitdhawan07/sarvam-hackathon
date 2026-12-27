@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { callTime } from "@/lib/format";
 import { allowRinging } from "@/lib/subscribe";
 import type { JudgedIdea, Page } from "@/lib/types";
@@ -13,16 +14,52 @@ const CANT_RING = {
   failed: "I couldn't set up ringing in this browser.",
 };
 
-type Props = { page: Page; marks: JudgedIdea[]; saved: string | null; onSaved: (id: string) => void };
+const PREVIEW_SECONDS = 60;
 
-export default function CallbackOffer({ page, marks, saved, onSaved }: Props) {
-  const [busy, setBusy] = useState(false);
+/** Counts down on this page, then opens the ringing screen. */
+function PreviewCountdown({ id }: { id: string }) {
+  const router = useRouter();
+  const [left, setLeft] = useState(PREVIEW_SECONDS);
+
+  useEffect(() => {
+    // Compare with the clock, because browsers slow timers down in a hidden tab.
+    const at = Date.now() + PREVIEW_SECONDS * 1000;
+    const tick = setInterval(() => {
+      const seconds = Math.max(0, Math.ceil((at - Date.now()) / 1000));
+      setLeft(seconds);
+      if (seconds) return;
+      clearInterval(tick);
+      router.push(`/call/${id}`);
+    }, 250);
+    return () => clearInterval(tick);
+  }, [id, router]);
+
+  return (
+    <div className="offer">
+      <p className="offer-message" role="status">Your book will ring in a minute. Keep this page open and your sound on.</p>
+      <p className="countdown" role="timer">{left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "Ringing..."}</p>
+    </div>
+  );
+}
+
+type Props = {
+  page: Page;
+  marks: JudgedIdea[];
+  saved: string | null;
+  onSaved: (id: string) => void;
+  onDone: () => void;
+};
+
+export default function CallbackOffer({ page, marks, saved, onSaved, onDone }: Props) {
+  const [busy, setBusy] = useState<"later" | "preview" | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [message, setMessage] = useState("");
 
-  async function accept() {
-    setBusy(true);
+  async function accept(kind: "later" | "preview") {
+    setBusy(kind);
     setMessage("");
-    const ringing = await allowRinging();
+    // A preview rings on this page, so it needs no permission.
+    const ringing = kind === "later" ? await allowRinging() : null;
     try {
       const response = await fetch("/api/callbacks", {
         method: "POST",
@@ -30,36 +67,50 @@ export default function CallbackOffer({ page, marks, saved, onSaved }: Props) {
         body: JSON.stringify({
           page: { book: page.book, where: page.where, ideas: page.ideas },
           marks,
+          preview: kind === "preview",
           subscription: typeof ringing === "string" ? null : ringing,
         }),
       });
-      if (!response.ok) throw new Error(await response.text());
-      const { id, dueAt } = await response.json();
-      const when = callTime(dueAt);
-      setMessage(
-        typeof ringing === "string"
-          ? `${CANT_RING[ringing]} Come back here on ${when} and your book will be waiting.`
-          : `Your book will call you on ${when}. Until then, don't look back at the page.`,
-      );
-      onSaved(id);
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data) {
+        setMessage(response.status === 429 && data?.error ? data.error : "I couldn't save that. Please try again.");
+        return;
+      }
+      if (kind === "preview") {
+        setPreview(data.id);
+      } else {
+        const when = callTime(data.dueAt);
+        setMessage(
+          typeof ringing === "string"
+            ? `${CANT_RING[ringing]} Come back here on ${when} and your book will be waiting.`
+            : `Your book will call you on ${when}. Until then, don't look back at the page.`,
+        );
+      }
+      onSaved(data.id);
     } catch (e) {
       console.error(e);
       setMessage("I couldn't save that. Please try again.");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
+  if (preview) return <PreviewCountdown id={preview} />;
+
   return (
-    <div className="offer">
-      {!saved && (
-        <>
-          <h2>Will it still be there in two days?</h2>
-          <p>Let your book call you back and find out. It keeps these ideas and your result, not your voice or what you said.</p>
-          <button className="button primary" onClick={accept} disabled={busy}><PhoneIcon />{busy ? "Saving..." : "Call me in two days"}</button>
-        </>
-      )}
-      {message && <p className="offer-message" role="status">{message}</p>}
-    </div>
+    <>
+      <div className="offer">
+        {!saved && (
+          <>
+            <h2>Will it still be there in two days?</h2>
+            <p>Let your book call you back and find out. It keeps these ideas and your result, not your voice or what you said.</p>
+            <button className="button primary" onClick={() => accept("later")} disabled={!!busy}><PhoneIcon />{busy === "later" ? "Saving..." : "Call me in two days"}</button>
+            <button className="button light" onClick={() => accept("preview")} disabled={!!busy}>{busy === "preview" ? "Saving..." : "Preview it in a minute"}</button>
+          </>
+        )}
+        {message && <p className="offer-message" role="status">{message}</p>}
+      </div>
+      <button className="button light" onClick={onDone}>Done</button>
+    </>
   );
 }

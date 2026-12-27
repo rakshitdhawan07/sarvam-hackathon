@@ -77,7 +77,7 @@ export async function ringDueReaders() {
     `update pages set notified_at = now(), notify_tries = notify_tries + 1
      where id in (
        select p.id from pages p
-       where p.notified_at is null and p.due_at <= now() and p.notify_tries < ${MAX_TRIES}
+       where p.notified_at is null and not p.preview and p.due_at <= now() and p.notify_tries < ${MAX_TRIES}
          and not exists (select 1 from attempts a where a.page_id = p.id and a.kind = 'callback')
          and exists (select 1 from push_subscriptions s where s.reader_id = p.reader_id)
        order by p.due_at limit 50 for update skip locked

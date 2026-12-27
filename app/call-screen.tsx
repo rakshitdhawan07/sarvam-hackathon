@@ -120,7 +120,7 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
           <section className="steps" aria-label="How it works">
             <div><h2>Now</h2><p>Read one page of a paper book, then close it.</p></div>
             <div><h2>Right after</h2><p>Talk to the book for up to three minutes, in Hindi, English or a mix. It asks about what you missed.</p></div>
-            <div className="steps-last"><h2>In two days</h2><p>Your book rings. Tell it again without looking, and see which ideas stayed with you.</p></div>
+            <div className="steps-last"><h2>In two days</h2><p>Your book rings. Tell it again without looking, and see which ideas stayed with you. Can&apos;t wait? After your call, preview this in a minute.</p></div>
           </section>
           <SampleCall />
           <footer className="foot">
@@ -130,8 +130,13 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
       )}
       after={(marks, restart) => (
         <>
-          <CallbackOffer page={current} marks={marks} saved={saved} onSaved={setSaved} />
-          <button className="button light" onClick={() => { setSaved(null); restart(); }}>Done</button>
+          <CallbackOffer
+            page={current}
+            marks={marks}
+            saved={saved}
+            onSaved={setSaved}
+            onDone={() => { setSaved(null); restart(); }}
+          />
         </>
       )}
     />

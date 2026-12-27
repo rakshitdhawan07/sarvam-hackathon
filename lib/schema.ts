@@ -13,6 +13,8 @@ create table if not exists pages (
   notify_tries int not null default 0,
   created_at timestamptz not null default now()
 );
+-- A one-minute preview must never be mixed with real two-day results.
+alter table pages add column if not exists preview boolean not null default false;
 create index if not exists pages_due on pages (due_at) where notified_at is null;
 create index if not exists pages_reader on pages (reader_id);
 create table if not exists attempts (

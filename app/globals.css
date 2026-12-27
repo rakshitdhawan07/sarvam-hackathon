@@ -200,6 +200,7 @@ a { color: inherit; text-underline-offset: 4px; }
 .offer > p { color: var(--mint); }
 .offer > .offer-message { color: #fff; font-size: 24px; font-weight: 600; line-height: 1.3; }
 .offer .button { margin-top: 8px; }
+.offer > .countdown { color: var(--marigold); font-size: 72px; font-weight: 700; line-height: 1; font-stretch: 75%; font-variant-numeric: tabular-nums; }
 .said { display: grid; gap: 24px; }
 
 /* Then and now */

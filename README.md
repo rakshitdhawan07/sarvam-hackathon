@@ -16,6 +16,10 @@ You need Node.js 20.9 or later and a [Sarvam](https://www.sarvam.ai) API key.
 
 Without a `DATABASE_URL`, callbacks are kept in a local `.data` folder.
 
+## The second call
+
+The book gets private notes on which ideas you missed the first time. It listens first, then asks about one of those. A one-minute preview shows the whole loop, and is stored separately from real two-day results.
+
 ## Check the parts
 
 With the app running:
@@ -32,6 +36,7 @@ Calls cost credits, so every paid route checks limits first and refuses if it ca
 |---|---|
 | New calls per visitor | 2 in 24 hours. Calls that fail within 20 seconds don't count |
 | Callbacks | 2 tries per saved page, never blocked by the daily limit |
+| Previews | 2 in 24 hours. The book rings after a minute instead of two days |
 | Calls per network | 12 in 24 hours |
 | Calls at once | 4 |
 | Credits | 200 a day and 700 in total (`DAILY_SPEND_LIMIT`, `SPEND_LIMIT`) |
@@ -40,4 +45,4 @@ Calls cost credits, so every paid route checks limits first and refuses if it ca
 
 ## What is stored
 
-The book's title, the ideas found on the page with their quotes, which ones you recalled, your browser's notification address, and a count of your calls against a scrambled network address that changes daily. This app does not store page photos, full page text, voice or transcripts. Sarvam processes the audio and page images.
+The book's title, the ideas found on the page with their quotes, which ones you recalled, whether the callback was a one-minute preview, your browser's notification address, and a count of your calls against a scrambled network address that changes daily. This app does not store page photos, full page text, voice or transcripts. Sarvam processes the audio and page images.

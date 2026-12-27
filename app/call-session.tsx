@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ConversationAgent } from "@sarvam/voice-agents-sdk/browser";
+import { bookNotes } from "@/lib/notes";
 import type { JudgedIdea, Line, Page } from "@/lib/types";
 import LiveCall from "./live-call";
 import Results from "./results";
@@ -17,6 +18,8 @@ type Props = {
   greeting: string;
   /** Set when the book is calling back about a saved page. */
   callbackFor?: string;
+  /** How the first call went, so the book can pick up from there. */
+  last?: JudgedIdea[];
   /** What to show before the call. Call `start` from a tap, so the browser allows the microphone. */
   before: (ready: Ready) => ReactNode;
   /** What to show under the result. */
@@ -25,7 +28,7 @@ type Props = {
   onMarks?: (marks: JudgedIdea[]) => void;
 };
 
-export default function CallSession({ page, greeting, callbackFor, before, after, onMarks }: Props) {
+export default function CallSession({ page, greeting, callbackFor, last, before, after, onMarks }: Props) {
   const [stage, setStage] = useState<Stage>("ready");
   const [lines, setLines] = useState<Line[]>([]);
   const [marks, setMarks] = useState<JudgedIdea[]>([]);
@@ -106,7 +109,7 @@ export default function CallSession({ page, greeting, callbackFor, before, after
           agent_variables: {
             book_title: page.book,
             page_label: page.where,
-            ideas: page.ideas.map((idea, i) => `${i + 1}. ${idea.statement}`).join("\n"),
+            ideas: bookNotes(page.ideas, last),
           },
         },
         audioInterface: new CallAudio(),

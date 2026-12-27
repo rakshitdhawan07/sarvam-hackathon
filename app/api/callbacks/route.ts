@@ -1,4 +1,4 @@
-import { savePage } from "@/lib/callbacks";
+import { hasPreviewLeft, savePage } from "@/lib/callbacks";
 import { parseSubscription, saveSubscription } from "@/lib/push";
 import { ensureReader } from "@/lib/reader";
 import { hasRecentCall } from "@/lib/limits";
@@ -17,8 +17,15 @@ export async function POST(request: Request) {
   try {
     const reader = await ensureReader();
     if (!(await hasRecentCall(reader))) return Response.json({ error: "Take a call first." }, { status: 403 });
+    const preview = body.preview === true;
+    if (preview && !(await hasPreviewLeft(reader))) {
+      return Response.json(
+        { error: "You've used today's previews. Your book can still call you in two days." },
+        { status: 429 },
+      );
+    }
     if (subscription) await saveSubscription(reader, subscription);
-    return Response.json(await savePage(reader, page, marks), { status: 201 });
+    return Response.json(await savePage(reader, page, marks, preview), { status: 201 });
   } catch (error) {
     return failure(error);
   }
