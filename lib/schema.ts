@@ -34,7 +34,7 @@ create table if not exists usage (
   id uuid primary key,
   reader_id uuid not null,
   network text not null,
-  kind text not null check (kind in ('call', 'callback', 'page', 'judge')),
+  kind text not null constraint usage_kind_check check (kind in ('call', 'callback', 'page', 'judge', 'recap')),
   page_id uuid,
   cost numeric not null,
   created_at timestamptz not null default now(),
@@ -42,6 +42,14 @@ create table if not exists usage (
   ended_at timestamptz
 );
 create index if not exists usage_time on usage (created_at);
+-- Tables made before the recap existed only allow the first four kinds.
+do $$ begin
+  if not exists (select 1 from pg_constraint where conrelid = 'usage'::regclass and conname = 'usage_kind_check'
+                 and pg_get_constraintdef(oid) like '%recap%') then
+    alter table usage drop constraint if exists usage_kind_check;
+    alter table usage add constraint usage_kind_check check (kind in ('call', 'callback', 'page', 'judge', 'recap'));
+  end if;
+end $$;
 
 -- Checks every limit and records the cost in one locked step, so two requests
 -- at the same moment can't both take the last slot. Returns 'ok' or the limit hit.

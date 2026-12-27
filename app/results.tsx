@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { JudgedIdea, Line, Mark, Page } from "@/lib/types";
 import Bubbles from "./bubbles";
+import Recap from "./recap";
 
 const MARK_LABEL: Record<Mark, string> = {
   remembered: "Remembered on your own",
@@ -29,6 +30,7 @@ export default function Results({ page, marks, lines, error, onCorrect, onCheckA
           <header className="results-head">
             <h1>What stayed with you</h1>
             <p>{page.book}, {page.where}</p>
+            <Recap ideas={page.ideas} marks={marks} lines={lines} />
           </header>
           <ul className="ideas">
             {marks.map((m, i) => {

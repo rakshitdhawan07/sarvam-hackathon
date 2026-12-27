@@ -14,6 +14,7 @@ export const CameraIcon = () => (
     <circle cx="12" cy="13" r="3.500" />
   </Icon>
 );
+export const SpeakerIcon = () => <Icon><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" /></Icon>;
 
 /** The app icon's open book and sound arcs, without its background. */
 export const Logo = () => (

@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { query } from "./db";
 
-type Kind = "call" | "callback" | "page" | "judge";
+type Kind = "call" | "callback" | "page" | "judge" | "recap";
 export type Refusal = "budget" | "today" | "visitor" | "network" | "busy" | "paused";
 
 const CALL_PER_MINUTE = 3.5;
@@ -15,6 +15,7 @@ const MAX: Record<Kind, { visitor: number; network: number }> = {
   callback: { visitor: 2, network: 12 }, // per saved page
   page: { visitor: 4, network: 24 },
   judge: { visitor: 8, network: 48 },
+  recap: { visitor: 4, network: 24 },
 };
 
 const REASONS: Record<Refusal, string> = {
@@ -68,6 +69,9 @@ export const reserveCall = (request: Request, reader: string, callbackFor: strin
   reserve(request, reader, callbackFor ? "callback" : "call", CALL_PER_MINUTE * MAX_CALL_MINUTES, callbackFor);
 export const reservePage = (request: Request, reader: string) => reserve(request, reader, "page", PAGE);
 export const reserveJudge = (request: Request, reader: string) => reserve(request, reader, "judge", 0.05);
+
+/** Up to 1,200 characters of speech. Most recaps cost about half a credit. */
+export const reserveRecap = (request: Request, reader: string) => reserve(request, reader, "recap", 2.5);
 
 export function refused(reason: Refusal) {
   return Response.json({ error: REASONS[reason], reason }, { status: reason === "paused" ? 503 : 429 });
