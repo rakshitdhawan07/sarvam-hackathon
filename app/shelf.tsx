@@ -3,7 +3,7 @@ import { demo } from "@/lib/demo";
 import { callTime } from "@/lib/format";
 import type { ShelfBook, ShelfPage } from "@/lib/shelf";
 import { isUntitled } from "@/lib/titles";
-import Bars, { unaided } from "./bars";
+import Bars, { Tally } from "./bars";
 import Book from "./book";
 import { CameraIcon, PhoneIcon } from "./icons";
 
@@ -18,12 +18,7 @@ function PageRow({ page }: { page: ShelfPage }) {
       <h4>{page.where}</h4>
       {first.length > 0 && <Bars label="Right after reading" marks={first} />}
       {callback && <Bars label={later} marks={callback} />}
-      {first.length > 0 && (
-        <p>
-          Right after reading, you recalled {unaided(first)} of {first.length} ideas on your own.
-          {callback && ` ${later}, ${unaided(callback)} of ${callback.length}.`}
-        </p>
-      )}
+      {first.length > 0 && <Tally first={first} now={callback} later={later} />}
       {callback ? (
         <details>
           <summary>See the ideas</summary>
@@ -69,7 +64,7 @@ export default function Shelf({ books, busy, onNextPage }: Props) {
                 <h3>{title}</h3>
                 {!sample && (
                   <label className="button small snap" data-busy={busy}>
-                    <CameraIcon />Read the next page
+                    <CameraIcon />Next page
                     <input
                       type="file"
                       accept="image/jpeg,image/png,application/pdf"

@@ -7,7 +7,7 @@ import { demo } from "@/lib/demo";
 import { openPdf, pdfTitle, type Pdf } from "@/lib/pdf";
 import type { ShelfBook } from "@/lib/shelf";
 import { shrinkForUpload } from "@/lib/shrink";
-import { UNTITLED } from "@/lib/titles";
+import { JUST_READ, UNTITLED } from "@/lib/titles";
 import type { JudgedIdea, Page } from "@/lib/types";
 import CallSession from "./call-session";
 import CallbackOffer from "./callback-offer";
@@ -87,7 +87,7 @@ export default function CallScreen({ shelf }: { shelf: ShelfBook[] }) {
       if (!data.ideas.length) throw new Error("I couldn't find clear ideas on this page. Try another one.");
       setPage({
         book: "",
-        where: data.pageNumber ? `page ${data.pageNumber}` : pdfNumber ? `page ${pdfNumber} of the PDF` : "the page you just read",
+        where: data.pageNumber ? `page ${data.pageNumber}` : pdfNumber ? `page ${pdfNumber} of the PDF` : JUST_READ,
         text: data.text,
         ideas: data.ideas,
       });
@@ -171,6 +171,8 @@ export default function CallScreen({ shelf }: { shelf: ShelfBook[] }) {
                   ) : (
                     <h2>{page.book}</h2>
                   )}
+                  {/* Keeps the button that follows the reader below the title. */}
+                  <div className="sheet-body">
                   <blockquote>{page.text}</blockquote>
                   <div className="sheet-foot">
                     {callError && (
@@ -180,6 +182,7 @@ export default function CallScreen({ shelf }: { shelf: ShelfBook[] }) {
                     )}
                     <button className="button primary" onClick={start} disabled={busy}><PhoneIcon />I&apos;ve read it. Call me</button>
                     {pdf && <button className="button small" onClick={() => setPicking(true)} disabled={busy}>Choose another page of the PDF</button>}
+                  </div>
                   </div>
                   </>}
                 </section>

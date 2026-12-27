@@ -21,13 +21,17 @@ export class CallAudio extends BrowserAudioInterface {
   #lead = FIRST_LEAD;
   /** Half of a 16-bit sample, when a chunk ends in the middle of one. */
   #spare?: number;
+  /** A call given up while connecting can still open its line, which must not turn the microphone on. */
+  #ended = false;
 
   async start(onAudio: Start) {
+    if (this.#ended) return;
     // Matching the voice's rate lets the browser resample one continuous stream.
     this.#context = new AudioContext({ sampleRate: RATE });
     this.#lead = FIRST_LEAD;
     await super.start(onAudio);
-    void this.#context.resume().catch(() => {});
+    if (this.#ended) return this.stop();
+    void this.#context?.resume().catch(() => {});
   }
 
   async output(audio: Audio, sampleRate = RATE) {
@@ -62,7 +66,17 @@ export class CallAudio extends BrowserAudioInterface {
     this.#spare = undefined;
   }
 
+  /** Resolves once everything received so far has been heard. */
+  async played() {
+    const giveUp = Date.now() + 10_000;
+    while (this.#context && this.#until > this.#context.currentTime && Date.now() < giveUp) {
+      const left = this.#until - this.#context.currentTime;
+      await new Promise((resolve) => setTimeout(resolve, left * 1000 + 100));
+    }
+  }
+
   async stop() {
+    this.#ended = true;
     await super.stop();
     this.interrupt();
     const context = this.#context;

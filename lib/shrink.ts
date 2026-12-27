@@ -4,7 +4,8 @@ const MAX_SIDE = 2600;
 
 /** Phone photos are often larger than the host accepts. Text stays readable at this size. */
 export async function shrinkForUpload(file: File): Promise<File> {
-  if (file.size <= 1024 * 1024) return file;
+  // Some phones leave the type empty, and the server refuses those. Saving it again as a JPG sets one.
+  if (file.size <= 1024 * 1024 && /^image\/(jpeg|png)$/.test(file.type)) return file;
 
   const unreadable = new Error("That photo couldn't be opened. Try a JPG or PNG.");
   // Applies the photo's rotation, which would otherwise be lost with its metadata.

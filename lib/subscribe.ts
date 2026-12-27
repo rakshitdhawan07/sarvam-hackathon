@@ -1,7 +1,9 @@
 /** Asks this browser to let the book ring. Returns why not, if it can't. */
 export async function allowRinging(): Promise<PushSubscriptionJSON | "unsupported" | "install-first" | "denied" | "failed"> {
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    return /iPhone|iPad/.test(navigator.userAgent) ? "install-first" : "unsupported";
+    // iPads call themselves Macs, but no Mac has a touch screen.
+    const iPad = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+    return iPad || /iPhone|iPad/.test(navigator.userAgent) ? "install-first" : "unsupported";
   }
   if ((await Notification.requestPermission()) !== "granted") return "denied";
   try {

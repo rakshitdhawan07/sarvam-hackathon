@@ -60,9 +60,9 @@ export default function CallbackOffer({ page, sample, marks, saved, onSaved, onD
   async function accept(kind: "later" | "preview") {
     setBusy(kind);
     setMessage("");
-    // A preview rings on this page, so it needs no permission.
-    const ringing = kind === "later" ? await allowRinging() : null;
     try {
+      // A preview rings on this page, so it needs no permission.
+      const ringing = kind === "later" ? await allowRinging() : null;
       const response = await fetch("/api/callbacks", {
         method: "POST",
         headers: { "content-type": "application/json" },

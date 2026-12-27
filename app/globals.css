@@ -34,7 +34,7 @@ a { color: inherit; text-underline-offset: 4px; }
 }
 .button:hover { transform: translateY(-2px) scale(1.02); }
 .button:active { transform: scale(.96); transition-duration: .1s; }
-.button:disabled { opacity: .6; cursor: default; transform: none; }
+.button:disabled, .snap[data-busy="true"] { opacity: .6; cursor: default; transform: none; }
 .button.primary { border-color: var(--marigold); background: var(--marigold); color: var(--ink); }
 .button.primary:hover:not(:disabled) { box-shadow: 0 8px 24px rgb(217 142 0 / .35); }
 .button.primary:hover:not(:disabled) .icon-phone { animation: jangle .5s var(--out); }
@@ -68,9 +68,8 @@ a { color: inherit; text-underline-offset: 4px; }
 .button.light { border-color: rgb(255 255 255 / .6); }
 .button.light:hover { background: rgb(255 255 255 / .12); }
 .snap { position: relative; }
-.snap input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0; }
-.snap:has(:focus-visible) { outline: 3px solid var(--marigold); outline-offset: 4px; }
-.snap[data-busy="true"] { opacity: .8; }
+.snap input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: inherit; font-size: 0; }
+.snap:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 4px; }
 .pitch .error { margin-top: 16px; max-width: 30em; }
 .hint { margin-top: 16px; color: var(--mint); }
 
@@ -87,8 +86,9 @@ a { color: inherit; text-underline-offset: 4px; }
 }
 .sheet h2 { font-size: 24px; line-height: 1.1; }
 .sheet blockquote { font: 400 18px/1.65 var(--reading); white-space: pre-line; overflow-wrap: break-word; }
-.open-book[data-busy="true"] .sheet { overflow: hidden; }
+.open-book[data-busy="true"] .sheet { overflow: clip; }
 .open-book[data-busy="true"] .sheet::after { content: ""; position: absolute; inset: 0 0 auto; height: 96px; background: linear-gradient(transparent, rgb(255 184 31 / .5)); animation: scan 1.8s ease-in-out infinite alternate; }
+.sheet-body { display: flex; flex-direction: column; gap: 24px; flex: 1; }
 .sheet-foot { margin-top: auto; position: sticky; bottom: 0; display: grid; gap: 16px; padding: 24px 0 16px; background: linear-gradient(rgb(253 254 251 / 0), var(--page) 24px); }
 .picker { display: flex; flex-direction: column; gap: 24px; flex: 1; }
 .hero-grid > *, .picker { min-width: 0; }
@@ -150,7 +150,7 @@ a { color: inherit; text-underline-offset: 4px; }
 .steps .steps-last { border-color: var(--marigold-deep); }
 
 .sample { display: grid; gap: 32px; max-width: 1360px; margin: 0 auto; padding: 64px var(--gutter) 96px; }
-.sample h2, .said h2 { font-size: clamp(40px, 5vw, 64px); font-stretch: 75%; }
+.sample h2, .said h2 { font-size: clamp(40px, 5vw, 64px); font-stretch: 75%; color: var(--cloth); }
 .sample-intro p { margin-top: 16px; max-width: 24em; color: var(--soft); }
 .foot { padding: 32px var(--gutter); background: var(--cloth-deep); color: var(--mint); font-size: 16px; }
 .foot p { max-width: 1200px; margin: 0 auto; }
@@ -211,13 +211,13 @@ a { color: inherit; text-underline-offset: 4px; }
 
 /* Result */
 .results { display: grid; gap: 48px; max-width: 1360px; margin: 0 auto; padding: 48px var(--gutter) 96px; }
-.results > .button { justify-self: start; }
+.results-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; color: var(--cloth); }
 .results-head h1 { font-size: clamp(56px, 9vw, 128px); font-weight: 800; line-height: .88; font-stretch: 75%; color: var(--cloth); }
 .results-head p { margin-top: 16px; color: var(--soft); }
 .recap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; color: var(--cloth); }
 .results-head .recap p { margin: 0; max-width: 40em; }
 .results-head .recap p[lang] { flex: 1 1 320px; color: var(--ink); }
-.results-head .recap .error { color: var(--alert); }
+.results-head .error { color: var(--alert); }
 .recap audio { flex: 0 1 320px; min-width: 0; width: 100%; }
 .ideas { background: var(--page); border-radius: 8px; padding: 8px 24px; box-shadow: 0 16px 48px rgb(11 54 37 / .08); }
 .ideas li { padding: 32px 0; animation: rise-in .8s calc(var(--i) * .1s) var(--out) both; }
@@ -250,6 +250,8 @@ a { color: inherit; text-underline-offset: 4px; }
 
 /* Then and now */
 .compare { display: grid; gap: 16px; }
+.compare > p, .done-card > p { color: var(--mint); }
+.compare b { color: #fff; }
 .bars { display: grid; gap: 8px; font-weight: 600; }
 .bars div { display: flex; gap: 8px; }
 .bars i { flex: 1; height: 24px; border: 2px solid var(--marigold); border-radius: 8px; }

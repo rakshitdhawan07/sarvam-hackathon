@@ -1,5 +1,5 @@
 import type { SavedPage } from "./callbacks";
-import { plainTitle } from "./titles";
+import { laterPlace, plainTitle } from "./titles";
 import type { JudgedIdea } from "./types";
 
 export type ShelfPage = {
@@ -24,7 +24,7 @@ export function shelve(pages: SavedPage[], now: Date): ShelfBook[] {
     books.set(key, book);
     book.pages.push({
       id: page.id,
-      where: page.where,
+      where: laterPlace(page.where),
       dueAt: page.dueAt.toISOString(),
       ringing: !page.callback && page.dueAt <= now,
       preview: page.preview,

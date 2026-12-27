@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { callbackGreeting } from "@/lib/notes";
 import { startRinging } from "@/lib/ringtone";
 import type { JudgedIdea, Page } from "@/lib/types";
-import Bars, { unaided } from "../../bars";
+import Bars, { Tally } from "../../bars";
 import Book from "../../book";
 import CallSession from "../../call-session";
 import { PhoneIcon } from "../../icons";
@@ -26,7 +26,7 @@ function Compare({ first, now, preview }: { first: JudgedIdea[]; now: JudgedIdea
     <div className="compare">
       <Bars label="Right after reading" marks={first} />
       <Bars label={later} marks={now} />
-      <p>Right after reading, you recalled {unaided(first)} of {first.length} ideas on your own. {later}, {unaided(now)} of {now.length}.</p>
+      <Tally first={first} now={now} later={later} />
       {cameBack > 0 && (
         <p><b>{cameBack === 1 ? "1 idea" : `${cameBack} ideas`} you couldn&apos;t recall alone the first time came back.</b></p>
       )}

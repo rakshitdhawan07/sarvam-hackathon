@@ -24,9 +24,9 @@ function Timer({ limit }: { limit: number }) {
   return <span className="timer" role="timer">{clock(Math.min(seconds, limit))} of {clock(limit)}</span>;
 }
 
-type Props = { stage: keyof typeof STATUS; book: string; lines: Line[]; seconds: number; onHangUp: () => void };
+type Props = { stage: keyof typeof STATUS; book: string; lines: Line[]; seconds: number; onHangUp: () => void; onCancel: () => void };
 
-export default function LiveCall({ stage, book, lines, seconds, onHangUp }: Props) {
+export default function LiveCall({ stage, book, lines, seconds, onHangUp, onCancel }: Props) {
   const log = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -54,9 +54,11 @@ export default function LiveCall({ stage, book, lines, seconds, onHangUp }: Prop
           </div>
         )}
       </div>
-      {stage === "talking" && (
+      {stage !== "judging" && (
         <div className="live-bar">
-          <button className="button hangup" onClick={onHangUp}><HangUpIcon />Hang up</button>
+          {stage === "talking"
+            ? <button className="button hangup" onClick={onHangUp}><HangUpIcon />Hang up</button>
+            : <button className="button light" onClick={onCancel}>Cancel</button>}
         </div>
       )}
     </Scene>

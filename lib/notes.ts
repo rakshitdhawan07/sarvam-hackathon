@@ -1,3 +1,4 @@
+import { isUntitled } from "./titles";
 import type { Idea, JudgedIdea, Link, Mark } from "./types";
 
 /** An unsure mark says nothing reliable, so the book isn't told about it. */
@@ -39,5 +40,5 @@ export function callbackGreeting(book: string, where: string, last: JudgedIdea[]
     : last.length && last.every((m) => m.mark === "remembered")
       ? " You remembered all of it then."
       : "";
-  return `Hi, it's your book again, ${book}. I'm an AI voice. You told me about ${where} a little while ago.${memory} First, what still stays with you? Hindi, English or a mix, whatever is easy.`;
+  return `Hi, it's your book again${isUntitled(book) ? "" : `, ${book}`}. I'm an AI voice. You told me about ${where} a little while ago.${memory} First, what still stays with you? Hindi, English or a mix, whatever is easy.`;
 }

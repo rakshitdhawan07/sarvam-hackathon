@@ -20,9 +20,10 @@ export async function POST(request: Request) {
       if (!saved || saved.callback || saved.dueAt > new Date()) return badRequest("This book isn't calling right now.");
       page = saved;
     }
+    if (!page) return badRequest("Which page is this call about?");
     const refusal = await reserveCall(request, reader, pageId ?? null);
     if (refusal) return refused(refusal);
-    return Response.json({ link: page && (await linkFor(reader, page)) }, { status: 201 });
+    return Response.json({ link: await linkFor(reader, page) }, { status: 201 });
   } catch (error) {
     return failure(error);
   }

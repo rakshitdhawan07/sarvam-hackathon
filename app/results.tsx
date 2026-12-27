@@ -19,14 +19,15 @@ type Props = {
   error: string;
   onCorrect: (id: string) => void;
   onCheckAgain: () => void;
+  /** The way out when the answers can't be checked. */
+  onLeave: () => void;
   children: ReactNode;
 };
 
 /** The page as you remembered it: what stayed is highlighted in the book's own words. */
-export default function Results({ page, marks, lines, link, error, onCorrect, onCheckAgain, children }: Props) {
+export default function Results({ page, marks, lines, link, error, onCorrect, onCheckAgain, onLeave, children }: Props) {
   return (
     <div className="results">
-      {error && <p className="error" role="alert">{error}</p>}
       {marks.length ? (
         <>
           <header className="results-head">
@@ -59,7 +60,15 @@ export default function Results({ page, marks, lines, link, error, onCorrect, on
           <aside className="next">{children}</aside>
         </>
       ) : (
-        <button className="button primary" onClick={onCheckAgain}>Check again</button>
+        <header className="results-head">
+          <h1>Not checked yet</h1>
+          <p>{page.book}, {page.where}</p>
+          {error && <p className="error" role="alert">{error}</p>}
+          <div className="results-actions">
+            <button className="button primary" onClick={onCheckAgain}>Check again</button>
+            <button className="button" onClick={onLeave}>Go back</button>
+          </div>
+        </header>
       )}
       {lines.length > 0 && (
         <section className="said" aria-labelledby="said-title">
