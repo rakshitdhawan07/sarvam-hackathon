@@ -88,8 +88,9 @@ async function areOpenPrompts(lines: string[]) {
  * Everything the reader said before it is unaided.
  */
 async function firstNudge(lines: Line[]) {
-  // The app writes the greeting that opens every call, so it can't be a hint.
-  const spoken = lines.flatMap((line, i) => (line.who === "book" && i > 0 ? [{ i, text: line.text }] : []));
+  // The app writes the greeting, so it can't be a hint. Usually it isn't in the transcript at all.
+  const isGreeting = (line: Line, i: number) => i === 0 && /\bAI voice\b/i.test(line.text);
+  const spoken = lines.flatMap((line, i) => (line.who === "book" && !isGreeting(line, i) ? [{ i, text: line.text }] : []));
   if (!spoken.length) return lines.length;
   const checked = spoken.slice(0, MAX_BOOK_LINES);
   const open = await areOpenPrompts(checked.map(({ text }) => text));

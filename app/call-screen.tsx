@@ -132,6 +132,7 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
         <>
           <CallbackOffer
             page={current}
+            sample={!own}
             marks={marks}
             saved={saved}
             onSaved={setSaved}

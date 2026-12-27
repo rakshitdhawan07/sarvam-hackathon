@@ -19,7 +19,10 @@ export async function GET() {
       return Response.json({ error: "Book a line first." }, { status: 403 });
     }
     const url = `https://apps.sarvam.ai/api/app-runtime/orgs/${SARVAM_ORG_ID}/workspaces/${SARVAM_WORKSPACE_ID}/apps/${SARVAM_APP_ID}/url?interaction_type=call`;
-    const upstream = await fetch(url, { headers: { "X-API-Key": SARVAM_VOICE_API_KEY }, cache: "no-store" });
+    // The line is already booked, so one dropped connection shouldn't cost the reader their call.
+    const ask = () =>
+      fetch(url, { headers: { "X-API-Key": SARVAM_VOICE_API_KEY }, cache: "no-store", signal: AbortSignal.timeout(6000) });
+    const upstream = await ask().catch(ask);
     const headers = new Headers({
       "content-type": upstream.headers.get("content-type") ?? "application/json",
       "cache-control": "no-store",

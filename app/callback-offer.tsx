@@ -44,13 +44,15 @@ function PreviewCountdown({ id }: { id: string }) {
 
 type Props = {
   page: Page;
+  /** The built-in page: whoever is trying it wants to see the callback now, not in two days. */
+  sample: boolean;
   marks: JudgedIdea[];
   saved: string | null;
   onSaved: (id: string) => void;
   onDone: () => void;
 };
 
-export default function CallbackOffer({ page, marks, saved, onSaved, onDone }: Props) {
+export default function CallbackOffer({ page, sample, marks, saved, onSaved, onDone }: Props) {
   const [busy, setBusy] = useState<"later" | "preview" | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -97,15 +99,25 @@ export default function CallbackOffer({ page, marks, saved, onSaved, onDone }: P
 
   if (preview) return <PreviewCountdown id={preview} />;
 
+  const later = (
+    <button key="later" className={`button ${sample ? "light" : "primary"}`} onClick={() => accept("later")} disabled={!!busy}>
+      {!sample && <PhoneIcon />}{busy === "later" ? "Saving..." : "Call me in two days"}
+    </button>
+  );
+  const soon = (
+    <button key="soon" className={`button ${sample ? "primary" : "light"}`} onClick={() => accept("preview")} disabled={!!busy}>
+      {sample && <PhoneIcon />}{busy === "preview" ? "Saving..." : sample ? "Call me back in a minute" : "Preview it in a minute"}
+    </button>
+  );
+
   return (
     <>
       <div className="offer">
         {!saved && (
           <>
             <h2>Will it still be there in two days?</h2>
-            <p>Let your book call you back and find out. It keeps these ideas and your result, not your voice or what you said.</p>
-            <button className="button primary" onClick={() => accept("later")} disabled={!!busy}><PhoneIcon />{busy === "later" ? "Saving..." : "Call me in two days"}</button>
-            <button className="button light" onClick={() => accept("preview")} disabled={!!busy}>{busy === "preview" ? "Saving..." : "Preview it in a minute"}</button>
+            <p>{sample ? "Your book can call back in a minute to show you how it works." : "Let your book call you back and find out."} It keeps these ideas and your result, not your voice or what you said.</p>
+            {sample ? [soon, later] : [later, soon]}
           </>
         )}
         {message && <p className="offer-message" role="status">{message}</p>}

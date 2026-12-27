@@ -206,6 +206,44 @@
      "Haan, usne apna version original se compare karke galtiyan theek ki."
     ]
    ]
+  },
+  {
+   "name": "book speaks first and gives a hint",
+   "expect": [
+    "not_mentioned",
+    "not_mentioned",
+    "not_mentioned",
+    "nudged"
+   ],
+   "lines": [
+    [
+     "book",
+     "How did he use the original essays at the end?"
+    ],
+    [
+     "reader",
+     "He compared his version with the original and fixed his mistakes."
+    ]
+   ]
+  },
+  {
+   "name": "greeting is in the transcript",
+   "expect": [
+    "remembered",
+    "not_mentioned",
+    "not_mentioned",
+    "not_mentioned"
+   ],
+   "lines": [
+    [
+     "book",
+     "Hi! It's your book, The Autobiography of Benjamin Franklin. I'm an AI voice. Tell me what you remember from the part where he teaches himself to write. Hindi, English or a mix, whatever is easy."
+    ],
+    [
+     "reader",
+     "He admired the Spectator's writing and wanted to imitate it."
+    ]
+   ]
   }
  ]
 }
