@@ -27,7 +27,7 @@ export function bookNotes(ideas: Idea[], last?: JudgedIdea[], link?: Link | null
     // Only at the end, so it can't hint at anything the reader is still trying to recall.
     notes.push(
       `Link to another book, "${link.book}", which the reader finished earlier. They still remember this from it: "${link.statement}" It shares a lesson with idea ${ideas.findIndex((i) => i.id === link.ideaId) + 1} here: "${link.shared}"`,
-      `Keep this link private until step 5. In step 5, before you say goodbye, always tell the reader about it in one or two short sentences: name "${link.book}", what they remember from it and the shared lesson. Say it as a statement, not a question, then say goodbye.`,
+      `Keep this link private until your very last turn. In that turn, just before the word goodbye, always tell the reader about it in one or two short sentences: name "${link.book}", what they remember from it and the shared lesson. Say it as a statement, not a question, then say goodbye.`,
     );
   }
   return notes.join("\n");

@@ -244,6 +244,210 @@
      "He admired the Spectator's writing and wanted to imitate it."
     ]
    ]
+  },
+  {
+   "name": "closing question: reader repeats what the book explained",
+   "expect": [
+    "remembered",
+    "not_mentioned",
+    "not_mentioned",
+    "not_mentioned"
+   ],
+   "lines": [
+    [
+     "reader",
+     "He admired the Spectator's writing and wanted to imitate it."
+    ],
+    [
+     "book",
+     "Anything else?"
+    ],
+    [
+     "reader",
+     "No, that's all."
+    ],
+    [
+     "book",
+     "What did he do with each sentence before putting the essays away?"
+    ],
+    [
+     "reader",
+     "No idea."
+    ],
+    [
+     "book",
+     "Think of what you do in class to remember a lecture."
+    ],
+    [
+     "reader",
+     "Sorry, it's gone."
+    ],
+    [
+     "book",
+     "He wrote short notes on each sentence and set them aside for a few days. Later he rebuilt the essays from those notes in his own words, without looking."
+    ],
+    [
+     "reader",
+     "Oh okay."
+    ],
+    [
+     "book",
+     "Where could you use this in your own life?"
+    ],
+    [
+     "reader",
+     "I could make short notes on articles, leave them for a few days, and then rewrite them in my own words without looking."
+    ],
+    [
+     "book",
+     "Lovely idea. Goodbye!"
+    ]
+   ]
+  },
+  {
+   "name": "two questions, one answered after a hint, one explained",
+   "expect": [
+    "remembered",
+    "not_mentioned",
+    "nudged",
+    "not_mentioned"
+   ],
+   "lines": [
+    [
+     "reader",
+     "Usko Spectator ki writing bahut pasand thi aur waisa hi likhna chahta tha."
+    ],
+    [
+     "book",
+     "Aur kuch yaad hai?"
+    ],
+    [
+     "reader",
+     "Nahi, bas itna hi."
+    ],
+    [
+     "book",
+     "Notes banane ke baad usne essays ke saath kya kiya?"
+    ],
+    [
+     "reader",
+     "Hmm, yaad nahi."
+    ],
+    [
+     "book",
+     "Socho, kitaab band thi us waqt."
+    ],
+    [
+     "reader",
+     "Haan! Usne bina dekhe apne shabdon mein dobara likha."
+    ],
+    [
+     "book",
+     "Bilkul. Aur usse apni galtiyan kaise pata chali?"
+    ],
+    [
+     "reader",
+     "Pata nahi."
+    ],
+    [
+     "book",
+     "Usne apna version original se compare kiya aur galtiyan theek ki."
+    ],
+    [
+     "reader",
+     "Achha."
+    ],
+    [
+     "book",
+     "Aap isse apni life mein kahan use kar sakte ho?"
+    ],
+    [
+     "reader",
+     "Main bhi apna likha hua original se compare karke galtiyan theek kar sakta hoon."
+    ]
+   ]
+  },
+  {
+   "name": "answers both questions, then talks about own life",
+   "expect": [
+    "remembered",
+    "remembered",
+    "nudged",
+    "nudged"
+   ],
+   "lines": [
+    [
+     "reader",
+     "He loved the Spectator's style and wanted to write like it. He made short notes on every sentence and left them for some days."
+    ],
+    [
+     "book",
+     "Anything else?"
+    ],
+    [
+     "reader",
+     "Not really."
+    ],
+    [
+     "book",
+     "What came after the notes?"
+    ],
+    [
+     "reader",
+     "He wrote the essays again in his own words with the book closed."
+    ],
+    [
+     "book",
+     "Yes. And how did he find his faults?"
+    ],
+    [
+     "reader",
+     "He put his version next to the original and corrected his mistakes."
+    ],
+    [
+     "book",
+     "Exactly. Where could you try this yourself?"
+    ],
+    [
+     "reader",
+     "Maybe with my office emails."
+    ],
+    [
+     "book",
+     "Great. Bye!"
+    ]
+   ]
+  },
+  {
+   "name": "short answer the book confirms, then reader repeats: ask the reader",
+   "expect": [
+    "not_mentioned",
+    "not_mentioned",
+    "unsure",
+    "not_mentioned"
+   ],
+   "lines": [
+    [
+     "reader",
+     "मुझे कुछ याद नहीं आ रहा।"
+    ],
+    [
+     "book",
+     "उन्होंने notes से essays को वापस कैसे बनाया?"
+    ],
+    [
+     "reader",
+     "बिना किताब देखे अपने शब्दों में दोबारा लिखा।"
+    ],
+    [
+     "book",
+     "हाँ, उन्होंने बिना देखे अपने शब्दों में essays दोबारा लिखे।"
+    ],
+    [
+     "reader",
+     "हाँ, अपने शब्दों में।"
+    ]
+   ]
   }
  ]
 }

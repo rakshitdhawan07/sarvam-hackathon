@@ -22,7 +22,7 @@ Snap a page, or choose a PDF and flip to the page you read. The PDF opens in you
 
 ## The second call
 
-The book gets private notes on which ideas you missed the first time. It listens first, then asks about one of those. A one-minute preview shows the whole loop, and is stored separately from real two-day results.
+The book gets private notes on which ideas you missed the first time. It listens first, then asks about one of those, explains it if it's gone, and ends by asking where you could use it in your own life. An idea only counts if you say it before the book explains it. A one-minute preview shows the whole loop, and is stored separately from real two-day results.
 
 After any call, the reader can hear the ideas that slipped away in under a minute, in the language they used. Sarvam-105B puts them into everyday Hindi, Prism checks that each line still says the same thing, and Bulbul v4 Flash speaks them. A line that fails the check twice is spoken in English instead. Recaps aren't stored.
 

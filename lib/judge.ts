@@ -97,6 +97,39 @@ async function firstNudge(lines: Line[]) {
   return checked.find((_, k) => !open[k])?.i ?? spoken[MAX_BOOK_LINES]?.i ?? lines.length;
 }
 
+/** How sure Prism must be that the book's line told the reader an idea. */
+const TOLD_AT = 0.6;
+
+/**
+ * For each idea, the index of the book's line that gave it away, or the end of the call.
+ * Repeating an idea after hearing it isn't recall, even with a nudge.
+ */
+async function toldAt(lines: Line[], from: number, ideas: Idea[]): Promise<Record<string, number>> {
+  const spoken = lines.flatMap((line, i) => (line.who === "book" && i >= from ? [{ i, text: line.text }] : []));
+  const checked = spoken.slice(0, MAX_BOOK_LINES);
+  const end = spoken[MAX_BOOK_LINES]?.i ?? lines.length;
+  if (!checked.length) return Object.fromEntries(ideas.map(({ id }) => [id, end]));
+  const told = await probabilities(
+    {},
+    Object.fromEntries(
+      checked.flatMap(({ text }, k) =>
+        ideas.map(({ statement }, n) => [
+          `line_${k}_${n}`,
+          {
+            type: "noul" as const,
+            instructions: `A book says this to its reader in English, Hindi or Hinglish: "${text}" Does the line itself state this idea: "${statement}"`,
+            criteria: {
+              true: "The line tells the reader the main point of the idea.",
+              false: "The line only asks or hints about it, or is about something else.",
+            },
+          },
+        ]),
+      ),
+    ),
+  );
+  return Object.fromEntries(ideas.map(({ id }, n) => [id, checked.find((_, k) => told[`line_${k}_${n}`] >= TOLD_AT)?.i ?? end]));
+}
+
 function markFor(unaided: number, whole: number): Mark {
   if (unaided >= REMEMBERED_AT) return "remembered";
   // Half-said before the nudge: neither unaided nor clearly nudged, so ask the reader.
@@ -105,15 +138,20 @@ function markFor(unaided: number, whole: number): Mark {
   return whole <= NOT_MENTIONED_AT ? "not_mentioned" : "unsure";
 }
 
-/** Judges only the reader's own words, so the book's hints never count as recall. */
+/** Judges only the reader's own words, so the book's hints and explanations never count as recall. */
 export async function judgeCall(lines: Line[], ideas: Idea[]): Promise<JudgedIdea[]> {
   const said = (part: Line[]) => part.filter((l) => l.who === "reader").map((l) => l.text).join("\n");
   const nudge = await firstNudge(lines);
   const before = said(lines.slice(0, nudge));
-  const everything = said(lines);
-  const [unaided, whole] = await Promise.all([
-    ideasIn(before, ideas),
-    before === everything ? null : ideasIn(everything, ideas),
-  ]);
-  return ideas.map(({ id }) => ({ id, mark: markFor(unaided[id], (whole ?? unaided)[id]) }));
+  const told = before === said(lines) ? null : await toldAt(lines, nudge, ideas);
+
+  // Ideas given away at the same moment are judged on the same words, in one request.
+  const groups = new Map<string, Idea[]>();
+  for (const idea of told ? ideas : []) {
+    const words = said(lines.slice(0, told![idea.id]));
+    if (words !== before) groups.set(words, [...(groups.get(words) ?? []), idea]);
+  }
+  const [unaided, ...later] = await Promise.all([ideasIn(before, ideas), ...[...groups].map(([words, some]) => ideasIn(words, some))]);
+  const whole: Record<string, number> = Object.assign({}, unaided, ...later);
+  return ideas.map(({ id }) => ({ id, mark: markFor(unaided[id], whole[id]) }));
 }
