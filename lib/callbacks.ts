@@ -65,7 +65,7 @@ export async function getPage(readerId: string, id: string): Promise<SavedPage |
 }
 
 export async function listPages(readerId: string): Promise<SavedPage[]> {
-  const rows = await query<PageRow>(`${SELECT} where p.reader_id = $1::uuid order by p.due_at desc limit 20`, [readerId]);
+  const rows = await query<PageRow>(`${SELECT} where p.reader_id = $1::uuid order by p.due_at desc limit 100`, [readerId]);
   return rows.map(toPage);
 }
 

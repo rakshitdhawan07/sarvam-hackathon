@@ -5,23 +5,12 @@ import { useEffect, useState } from "react";
 import { callbackGreeting } from "@/lib/notes";
 import { startRinging } from "@/lib/ringtone";
 import type { JudgedIdea, Page } from "@/lib/types";
+import Bars, { unaided } from "../../bars";
 import Book from "../../book";
 import CallSession from "../../call-session";
 import { PhoneIcon } from "../../icons";
 import SampleCall from "../../sample-call";
 import Scene from "../../scene";
-
-const unaided = (marks: JudgedIdea[]) => marks.filter((m) => m.mark === "remembered").length;
-
-/** One bar per idea, filled if it was recalled unaided. The sentence below says the same. */
-function Bars({ label, marks }: { label: string; marks: JudgedIdea[] }) {
-  return (
-    <div className="bars" aria-hidden="true">
-      <span>{label}</span>
-      <div>{marks.map((m) => <i key={m.id} data-kept={m.mark === "remembered"} />)}</div>
-    </div>
-  );
-}
 
 /** Makes the sound for as long as it is on screen. */
 function Ringtone() {

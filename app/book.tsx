@@ -1,6 +1,6 @@
 import { Logo } from "./icons";
 
-type Props = { title: string; mood: "ringing" | "listening" | "thinking" };
+type Props = { title: string; mood: "ringing" | "listening" | "thinking" | "resting" };
 
 /** The closed book. Decorative: say its title in text nearby. */
 export default function Book({ title, mood }: Props) {

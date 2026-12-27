@@ -120,6 +120,29 @@ a { color: inherit; text-underline-offset: 4px; }
 .waiting .due b { color: inherit; }
 .waiting .due .icon { animation: jangle 1.6s var(--out) infinite; }
 
+/* The shelf */
+.to-shelf { position: absolute; top: 24px; right: var(--gutter); display: flex; align-items: center; min-height: 32px; font-weight: 600; }
+.shelf { display: grid; gap: 48px; max-width: 1360px; margin: 0 auto; padding: 144px var(--gutter) 32px; }
+.shelf > header h2 { font-size: clamp(40px, 5vw, 64px); font-stretch: 75%; color: var(--cloth); }
+.shelf > header p { margin-top: 16px; color: var(--soft); }
+.shelf h3 { font-size: 32px; font-stretch: 75%; line-height: 1; overflow-wrap: anywhere; }
+.shelf h3, .shelf h4 { margin: 0; }
+.shelf-books { display: grid; gap: 64px; }
+.shelf-books > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; }
+.shelf .book-stage { --w: 104px; margin: 8px 8px 24px; }
+.shelf-book { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; color: var(--cloth); }
+.shelf-pages { grid-column: 1 / -1; border-top: 4px solid var(--cloth); }
+.shelf-pages > li { display: grid; justify-items: start; gap: 12px; padding: 24px 0; }
+.shelf-pages > li + li { border-top: 1px solid var(--line); }
+.shelf h4 { font-size: 20px; line-height: 1.25; }
+.shelf h4::first-letter { text-transform: uppercase; }
+.shelf .bars { width: 100%; max-width: 480px; font-size: 16px; }
+.shelf .bars i { height: 16px; border-color: var(--cloth); }
+.shelf .bars i[data-kept="true"] { background: var(--cloth); }
+.shelf summary { display: list-item; padding: 8px 0; color: var(--cloth); font-weight: 600; cursor: pointer; }
+.shelf details li { padding: 12px 0; }
+.shelf + .steps { padding-top: 96px; }
+
 .steps { display: grid; gap: 40px; max-width: 1360px; margin: 0 auto; padding: 144px var(--gutter) 64px; }
 .steps > div { padding-top: 24px; border-top: 4px solid var(--cloth); }
 .steps h2 { font-size: clamp(40px, 5vw, 64px); font-stretch: 75%; color: var(--cloth); }
@@ -248,6 +271,9 @@ a { color: inherit; text-underline-offset: 4px; }
   .open-book { margin-bottom: -96px; }
   .sheet { padding: 40px 48px 16px 56px; }
   .sheet blockquote { font-size: 20px; }
+  .shelf { padding-top: 192px; }
+  .shelf-books > li { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.6fr); gap: 48px; }
+  .shelf-pages { grid-column: auto; }
   .steps { grid-template-columns: 1fr 1fr 2fr; gap: 0; padding-top: 192px; padding-bottom: 96px; }
   .steps > div { padding-right: 40px; }
   .sample, .said { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 64px; }

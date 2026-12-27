@@ -1,6 +1,7 @@
 import "server-only";
 import { listPages } from "./callbacks";
 import { sarvam } from "./sarvam";
+import { isUntitled, plainTitle } from "./titles";
 import type { Idea, Link, Page } from "./types";
 
 /** An idea the reader still knew when an earlier book called back. */
@@ -92,22 +93,18 @@ export async function findLink(ideas: Idea[], kept: Kept[]): Promise<Link | null
   return { ideaId: idea.id, book: from.book, statement: from.statement, shared };
 }
 
-/** "The Autobiography" and "autobiography" are the same book. */
-const plain = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").replace(/^ ?(the|a|an) /, "").trim();
-const UNTITLED = "your book";
-
 /**
  * What the reader still knew, unaided, when another book called back. A page still waiting to
  * call is left out: mentioning it early would refresh the memory its callback is there to test.
  */
 async function keptBy(reader: string, current: string): Promise<Kept[]> {
   const pages = await listPages(reader);
-  const waiting = new Set(pages.filter((p) => !p.callback).map((p) => plain(p.book)));
-  const here = plain(current);
+  const waiting = new Set(pages.filter((p) => !p.callback).map((p) => plainTitle(p.book)));
+  const here = plainTitle(current);
   const seen = new Set<string>();
   return pages.flatMap((page) => {
-    const title = plain(page.book);
-    if (!title || title === UNTITLED || title === here || waiting.has(title)) return [];
+    const title = plainTitle(page.book);
+    if (!title || isUntitled(title) || title === here || waiting.has(title)) return [];
     return page.ideas.flatMap(({ id, statement }) => {
       const known = page.callback?.some((m) => m.id === id && m.mark === "remembered");
       if (!known || seen.has(statement)) return [];

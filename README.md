@@ -28,6 +28,8 @@ After any call, the reader can hear the ideas that slipped away in under a minut
 
 Books can also point to each other. If an idea on the new page teaches the same lesson as one you still remembered when another book called back, the book tells you just before it says goodbye. Prism compares the ideas and most pages have no link. A book that hasn't called back yet is never mentioned, because that would refresh the memory its callback is there to test.
 
+**Your shelf** on the home page keeps every book you've talked to: what you recalled right after reading, what you recalled on the callback, and a button to read the next page. A waiting page shows its score but hides its ideas until it has called.
+
 ## Check the parts
 
 With the app running:

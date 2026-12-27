@@ -1,9 +1,13 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
 import { demo } from "@/lib/demo";
 import { openPdf, pdfTitle, type Pdf } from "@/lib/pdf";
+import type { ShelfBook } from "@/lib/shelf";
 import { shrinkForUpload } from "@/lib/shrink";
+import { UNTITLED } from "@/lib/titles";
 import type { JudgedIdea, Page } from "@/lib/types";
 import CallSession from "./call-session";
 import CallbackOffer from "./callback-offer";
@@ -11,11 +15,12 @@ import { CameraIcon, Logo, PhoneIcon } from "./icons";
 import PagePicker from "./page-picker";
 import SampleCall from "./sample-call";
 import Scene from "./scene";
+import Shelf from "./shelf";
 
 type ReadPage = Page & { text: string };
 
-/** `waiting` lists the books that already have a call booked. */
-export default function CallScreen({ waiting }: { waiting: ReactNode }) {
+export default function CallScreen({ shelf }: { shelf: ShelfBook[] }) {
+  const router = useRouter();
   const [page, setPage] = useState<ReadPage>(demo);
   const [own, setOwn] = useState(false);
   const [title, setTitle] = useState("");
@@ -29,7 +34,8 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
   const [picking, setPicking] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
 
-  const current: Page = { ...page, book: own ? title.trim() || "Your book" : page.book };
+  const current: Page = { ...page, book: own ? title.trim() || UNTITLED : page.book };
+  const ringing = shelf.flatMap(({ title, pages }) => pages.filter((p) => p.ringing).map(({ id }) => ({ id, title })));
   const named = !own || title.trim();
   const greeting = `Hi! It's your book${named ? `, ${current.book}` : ""}. I'm an AI voice. Tell me what you remember from ${page.where}. Hindi, English or a mix, whatever is easy.`;
 
@@ -39,12 +45,15 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
     setPicking(false);
   }
 
-  /** A photo is read at once. A PDF opens here first, so the reader can choose a page. */
-  async function choose(file: File) {
+  /**
+   * A photo is read at once. A PDF opens here first, so the reader can choose a page.
+   * `book` is the title when the page comes from a book on the shelf.
+   */
+  async function choose(file: File, book?: string) {
     // Some phones leave the type empty, so look at the name too.
     if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
       closePdf();
-      return read(file);
+      return read(file, undefined, book);
     }
     setBusy(true);
     setError("");
@@ -54,7 +63,7 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
       closePdf();
       setPdf(opened);
       setPdfPage(1);
-      setPdfName(name);
+      setPdfName(book || name);
       setPicking(true);
       sheet.current?.scrollIntoView({ block: "start" });
     } catch (e) {
@@ -64,7 +73,7 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
     }
   }
 
-  async function read(file: File, pdfNumber?: number) {
+  async function read(file: File, pdfNumber?: number, book?: string) {
     setBusy(true);
     setError("");
     if (pdfNumber) setPdfPage(pdfNumber);
@@ -82,6 +91,7 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
         text: data.text,
         ideas: data.ideas,
       });
+      if (book !== undefined) setTitle(book);
       if (pdfNumber && pdfName !== null) {
         setTitle(pdfName);
         setPdfName(null);
@@ -115,7 +125,14 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
         <>
           <Scene className="hero">
             <header className="brand"><Logo />Kitaab Calling</header>
-            {waiting}
+            {shelf.length > 0 && <a className="to-shelf" href="#shelf">Your shelf</a>}
+            {ringing.length > 0 && (
+              <ul className="waiting" aria-label="Books calling now">
+                {ringing.map(({ id, title }) => (
+                  <li key={id}><Link className="due" href={`/call/${id}`}><PhoneIcon /><span><b>{title}</b> is calling. Answer</span></Link></li>
+                ))}
+              </ul>
+            )}
             <div className="hero-grid">
               <div className="pitch">
                 <h1><span>Books that</span> <span>call you</span> <span>back</span></h1>
@@ -144,7 +161,7 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
                 <div className="open-cover" key={page.text} aria-hidden="true"><Logo /></div>
                 <section className="sheet" aria-label="The page to read">
                   {picking && pdf ? (
-                    <PagePicker pdf={pdf} from={pdfPage} busy={busy} error={error} onPick={read} onCancel={() => { setError(""); setPicking(false); }} />
+                    <PagePicker pdf={pdf} from={pdfPage} busy={busy} error={error} onPick={(file, number) => read(file, number)} onCancel={() => { setError(""); setPicking(false); }} />
                   ) : <>
                   {own ? (
                     <label className="field">
@@ -169,6 +186,17 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
               </div>
             </div>
           </Scene>
+          {shelf.length > 0 && (
+            <Shelf
+              books={shelf}
+              busy={busy}
+              onNextPage={(file, title) => {
+                // Progress and any problem show at the top.
+                scrollTo({ top: 0, behavior: "instant" });
+                void choose(file, title);
+              }}
+            />
+          )}
           <section className="steps" aria-label="How it works">
             <div><h2>Now</h2><p>Read one page of a paper book, then close it.</p></div>
             <div><h2>Right after</h2><p>Talk to the book for up to three minutes, in Hindi, English or a mix. It asks about what you missed.</p></div>
@@ -188,7 +216,11 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
             marks={marks}
             saved={saved}
             onSaved={setSaved}
-            onDone={() => { setSaved(null); restart(); }}
+            onDone={() => {
+              if (saved) router.refresh(); // so the shelf shows it
+              setSaved(null);
+              restart();
+            }}
           />
         </>
       )}
