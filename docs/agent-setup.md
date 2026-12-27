@@ -4,7 +4,7 @@ Create one agent in the Sarvam Voice Agents dashboard, then **commit a version**
 
 **Input variables** (exact names): `book_title`, `page_label`, `ideas`
 
-On a callback, `ideas` also says how the first call went (`lib/notes.ts`), so the agent itself needs no change.
+`ideas` also carries how the first call went, on a callback, and any link to another book (`lib/notes.ts`), so the agent itself needs no change.
 
 **Languages:** Hindi and English. Start in English.
 

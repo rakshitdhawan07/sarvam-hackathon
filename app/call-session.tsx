@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ConversationAgent } from "@sarvam/voice-agents-sdk/browser";
 import { bookNotes } from "@/lib/notes";
-import type { JudgedIdea, Line, Page } from "@/lib/types";
+import type { JudgedIdea, Line, Link, Page } from "@/lib/types";
 import LiveCall from "./live-call";
 import Results from "./results";
 
@@ -34,6 +34,7 @@ export default function CallSession({ page, greeting, callbackFor, last, before,
   const [marks, setMarks] = useState<JudgedIdea[]>([]);
   const [error, setError] = useState("");
   const [full, setFull] = useState(false);
+  const [link, setLink] = useState<Link | null>(null);
   const agent = useRef<ConversationAgent | null>(null);
   const heard = useRef<Line[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -69,6 +70,7 @@ export default function CallSession({ page, greeting, callbackFor, last, before,
     heard.current = [];
     finished.current = false;
     setFull(false);
+    setLink(null);
     setStage("connecting");
     try {
       // Ask for the microphone first, so a refusal doesn't use up a turn.
@@ -78,7 +80,7 @@ export default function CallSession({ page, greeting, callbackFor, last, before,
       const booking = await fetch("/api/calls", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ pageId: callbackFor ?? null }),
+        body: JSON.stringify(callbackFor ? { pageId: callbackFor } : { page: { book: page.book, where: page.where, ideas: page.ideas } }),
       });
       if (!booking.ok) {
         const { error, reason } = await booking.json();
@@ -88,6 +90,8 @@ export default function CallSession({ page, greeting, callbackFor, last, before,
         setFull(Boolean(reason));
         return;
       }
+      const { link: found } = (await booking.json()) as { link: Link | null };
+      setLink(found);
 
       const [{ ConversationAgent, InteractionType }, { CallAudio }] = await Promise.all([
         import("@sarvam/voice-agents-sdk/browser"),
@@ -109,7 +113,7 @@ export default function CallSession({ page, greeting, callbackFor, last, before,
           agent_variables: {
             book_title: page.book,
             page_label: page.where,
-            ideas: bookNotes(page.ideas, last),
+            ideas: bookNotes(page.ideas, last, found),
           },
         },
         audioInterface: new CallAudio(),
@@ -200,7 +204,7 @@ export default function CallSession({ page, greeting, callbackFor, last, before,
         <LiveCall stage={stage} book={page.book} lines={lines} seconds={MAX_CALL_MS / 1000} onHangUp={hangUp} />
       )}
       {stage === "result" && (
-        <Results page={page} marks={marks} lines={lines} error={error} onCorrect={correct} onCheckAgain={judge}>
+        <Results page={page} marks={marks} lines={lines} link={link} error={error} onCorrect={correct} onCheckAgain={judge}>
           {after(marks, () => { setStage("ready"); setLines([]); })}
         </Results>
       )}

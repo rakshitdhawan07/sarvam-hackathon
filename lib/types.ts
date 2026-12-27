@@ -19,3 +19,6 @@ export type JudgedIdea = { id: string; mark: Mark };
 export type Page = { book: string; where: string; ideas: Idea[] };
 
 export const MARKS: readonly Mark[] = ["remembered", "nudged", "unsure", "not_mentioned"];
+
+/** An idea on this page that makes the same point as one the reader kept from another book. */
+export type Link = { ideaId: string; book: string; statement: string; shared: string };

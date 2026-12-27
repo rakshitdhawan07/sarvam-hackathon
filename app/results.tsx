@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { JudgedIdea, Line, Mark, Page } from "@/lib/types";
+import type { JudgedIdea, Line, Link, Mark, Page } from "@/lib/types";
 import Bubbles from "./bubbles";
 import Recap from "./recap";
 
@@ -14,6 +14,8 @@ type Props = {
   page: Page;
   marks: JudgedIdea[];
   lines: Line[];
+  /** An idea here that another of the reader's books shares. */
+  link: Link | null;
   error: string;
   onCorrect: (id: string) => void;
   onCheckAgain: () => void;
@@ -21,7 +23,7 @@ type Props = {
 };
 
 /** The page as you remembered it: what stayed is highlighted in the book's own words. */
-export default function Results({ page, marks, lines, error, onCorrect, onCheckAgain, children }: Props) {
+export default function Results({ page, marks, lines, link, error, onCorrect, onCheckAgain, children }: Props) {
   return (
     <div className="results">
       {error && <p className="error" role="alert">{error}</p>}
@@ -40,6 +42,13 @@ export default function Results({ page, marks, lines, error, onCorrect, onCheckA
                   <strong className="mark">{MARK_LABEL[m.mark]}</strong>
                   <p className="statement">{idea.statement}</p>
                   <p className="quote"><span>&ldquo;{idea.quote}&rdquo;</span></p>
+                  {link?.ideaId === m.id && (
+                    <div className="link">
+                      <p><b>You kept something like this from {link.book}</b></p>
+                      <p>{link.statement}</p>
+                      <p>What they share: {link.shared}</p>
+                    </div>
+                  )}
                   {(m.mark === "unsure" || m.mark === "not_mentioned") && (
                     <button className="button small" onClick={() => onCorrect(m.id)}>I did say this</button>
                   )}

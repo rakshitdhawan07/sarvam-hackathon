@@ -26,6 +26,8 @@ The book gets private notes on which ideas you missed the first time. It listens
 
 After any call, the reader can hear the ideas that slipped away in under a minute, in the language they used. Sarvam-105B puts them into everyday Hindi, Prism checks that each line still says the same thing, and Bulbul v4 Flash speaks them. A line that fails the check twice is spoken in English instead. Recaps aren't stored.
 
+Books can also point to each other. If an idea on the new page teaches the same lesson as one you still remembered when another book called back, the book tells you just before it says goodbye. Prism compares the ideas and most pages have no link. A book that hasn't called back yet is never mentioned, because that would refresh the memory its callback is there to test.
+
 ## Check the parts
 
 With the app running:
