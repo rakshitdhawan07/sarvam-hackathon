@@ -2,11 +2,13 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { demo } from "@/lib/demo";
+import { openPdf, pdfTitle, type Pdf } from "@/lib/pdf";
 import { shrinkForUpload } from "@/lib/shrink";
 import type { JudgedIdea, Page } from "@/lib/types";
 import CallSession from "./call-session";
 import CallbackOffer from "./callback-offer";
 import { CameraIcon, Logo, PhoneIcon } from "./icons";
+import PagePicker from "./page-picker";
 import SampleCall from "./sample-call";
 import Scene from "./scene";
 
@@ -20,15 +22,52 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<string | null>(null);
+  const [pdf, setPdf] = useState<Pdf | null>(null);
+  const [pdfPage, setPdfPage] = useState(1);
+  /** The new PDF's title, until one of its pages is read. Before that, the old page still shows. */
+  const [pdfName, setPdfName] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
 
   const current: Page = { ...page, book: own ? title.trim() || "Your book" : page.book };
   const named = !own || title.trim();
   const greeting = `Hi! It's your book${named ? `, ${current.book}` : ""}. I'm an AI voice. Tell me what you remember from ${page.where}. Hindi, English or a mix, whatever is easy.`;
 
-  async function snap(file: File) {
+  function closePdf() {
+    void pdf?.destroy();
+    setPdf(null);
+    setPicking(false);
+  }
+
+  /** A photo is read at once. A PDF opens here first, so the reader can choose a page. */
+  async function choose(file: File) {
+    // Some phones leave the type empty, so look at the name too.
+    if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
+      closePdf();
+      return read(file);
+    }
     setBusy(true);
     setError("");
+    try {
+      const opened = await openPdf(file);
+      const name = await pdfTitle(opened);
+      closePdf();
+      setPdf(opened);
+      setPdfPage(1);
+      setPdfName(name);
+      setPicking(true);
+      sheet.current?.scrollIntoView({ block: "start" });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "That PDF couldn't be opened.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function read(file: File, pdfNumber?: number) {
+    setBusy(true);
+    setError("");
+    if (pdfNumber) setPdfPage(pdfNumber);
     try {
       const form = new FormData();
       form.set("page", await shrinkForUpload(file));
@@ -39,11 +78,16 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
       if (!data.ideas.length) throw new Error("I couldn't find clear ideas on this page. Try another one.");
       setPage({
         book: "",
-        where: data.pageNumber ? `page ${data.pageNumber}` : "the page you just read",
+        where: data.pageNumber ? `page ${data.pageNumber}` : pdfNumber ? `page ${pdfNumber} of the PDF` : "the page you just read",
         text: data.text,
         ideas: data.ideas,
       });
+      if (pdfNumber && pdfName !== null) {
+        setTitle(pdfName);
+        setPdfName(null);
+      }
       setOwn(true);
+      setPicking(false);
       sheet.current?.scrollIntoView({ block: "nearest" });
     } catch (e) {
       setError(e instanceof Error ? e.message : "That page didn't work.");
@@ -86,16 +130,22 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       e.target.value = "";
-                      if (file) void snap(file);
+                      if (file) void choose(file);
                     }}
                   />
                 </label>
-                {error ? <p className="error" role="alert">{error}</p> : !own && <p className="hint">No book nearby? Try this page.</p>}
+                {/* While a PDF is open, the message shows beside the page instead. */}
+                {error && !picking
+                  ? <p className="error" role="alert">{error}</p>
+                  : <p className="hint">Reading a PDF? Choose it here too. Only the page you pick leaves your device.{!own && " No book nearby? Try this page."}</p>}
               </div>
               <div className="open-book" ref={sheet} data-busy={busy}>
                 {/* A new key plays the cover opening again for a new page. */}
                 <div className="open-cover" key={page.text} aria-hidden="true"><Logo /></div>
                 <section className="sheet" aria-label="The page to read">
+                  {picking && pdf ? (
+                    <PagePicker pdf={pdf} from={pdfPage} busy={busy} error={error} onPick={read} onCancel={() => { setError(""); setPicking(false); }} />
+                  ) : <>
                   {own ? (
                     <label className="field">
                       Which book is this?
@@ -112,7 +162,9 @@ export default function CallScreen({ waiting }: { waiting: ReactNode }) {
                       </p>
                     )}
                     <button className="button primary" onClick={start} disabled={busy}><PhoneIcon />I&apos;ve read it. Call me</button>
+                    {pdf && <button className="button small" onClick={() => setPicking(true)} disabled={busy}>Choose another page of the PDF</button>}
                   </div>
+                  </>}
                 </section>
               </div>
             </div>

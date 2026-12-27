@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { basename, extname } from "node:path";
 
 const base = process.env.BASE_URL ?? "http://localhost:3000";
-const types = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".pdf": "application/pdf" };
+const types = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png" };
 const files = process.argv.slice(2);
 if (!files.length) throw new Error("Pass one or more photos.");
 

@@ -4,10 +4,6 @@ const MAX_SIDE = 2600;
 
 /** Phone photos are often larger than the host accepts. Text stays readable at this size. */
 export async function shrinkForUpload(file: File): Promise<File> {
-  if (!file.type.startsWith("image/")) {
-    if (file.size > MAX_UPLOAD) throw new Error("That PDF is over 4 MB. Send a smaller one, or a photo of the page.");
-    return file;
-  }
   if (file.size <= 1024 * 1024) return file;
 
   const unreadable = new Error("That photo couldn't be opened. Try a JPG or PNG.");

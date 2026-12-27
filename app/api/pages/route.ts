@@ -7,17 +7,17 @@ import { sarvam } from "@/lib/sarvam";
 
 export const maxDuration = 120;
 const DONE = new Set(["completed", "partially_completed", "failed", "rejected"]);
-const TYPES = new Set(["image/jpeg", "image/png", "application/pdf"]);
+const TYPES = new Set(["image/jpeg", "image/png"]);
 
-/** Page photo in, page text and checked ideas out. */
+/** Page photo in, page text and checked ideas out. PDFs arrive as a picture of the chosen page. */
 export async function POST(request: Request) {
   const file = (await request.formData().catch(() => null))?.get("page");
   if (!(file instanceof File) || !TYPES.has(file.type) || file.size > 10 * 1024 * 1024) {
-    return Response.json({ error: "Send a JPG, PNG or PDF under 10 MB." }, { status: 400 });
+    return Response.json({ error: "Send a JPG or PNG under 10 MB." }, { status: 400 });
   }
 
   try {
-    const refusal = await reservePage(request, await ensureReader(), file.type);
+    const refusal = await reservePage(request, await ensureReader());
     if (refusal) return refused(refusal);
 
     const { docAi } = sarvam();

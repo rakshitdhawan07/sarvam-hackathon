@@ -16,6 +16,10 @@ You need Node.js 20.9 or later and a [Sarvam](https://www.sarvam.ai) API key.
 
 Without a `DATABASE_URL`, callbacks are kept in a local `.data` folder.
 
+## Photos and PDFs
+
+Snap a page, or choose a PDF and flip to the page you read. The PDF opens in your browser, and only a picture of the page you pick is sent. Scanned PDFs work too. Password-locked ones don't.
+
 ## The second call
 
 The book gets private notes on which ideas you missed the first time. It listens first, then asks about one of those. A one-minute preview shows the whole loop, and is stored separately from real two-day results.

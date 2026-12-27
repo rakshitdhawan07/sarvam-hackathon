@@ -8,8 +8,6 @@ export type Refusal = "budget" | "today" | "visitor" | "network" | "busy" | "pau
 const CALL_PER_MINUTE = 3.5;
 const MAX_CALL_MINUTES = 3;
 const PAGE = 1.5;
-/** A PDF can hold 20 pages, and we only learn the count after paying. */
-const PDF = 11.5;
 
 /** Most uses per visitor and per network in 24 hours. */
 const MAX: Record<Kind, { visitor: number; network: number }> = {
@@ -68,8 +66,7 @@ async function reserve(request: Request, reader: string, kind: Kind, cost: numbe
 
 export const reserveCall = (request: Request, reader: string, callbackFor: string | null) =>
   reserve(request, reader, callbackFor ? "callback" : "call", CALL_PER_MINUTE * MAX_CALL_MINUTES, callbackFor);
-export const reservePage = (request: Request, reader: string, type: string) =>
-  reserve(request, reader, "page", type === "application/pdf" ? PDF : PAGE);
+export const reservePage = (request: Request, reader: string) => reserve(request, reader, "page", PAGE);
 export const reserveJudge = (request: Request, reader: string) => reserve(request, reader, "judge", 0.05);
 
 export function refused(reason: Refusal) {
