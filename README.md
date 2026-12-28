@@ -1,42 +1,81 @@
 # Kitaab Calling
 
-Tell your book what you remember. Two days later, it calls you back.
+**Read a page. Tell the book what you remember. Two days later, it calls you back.**
 
-Built for the Sarvam Year-End Hackathon 2026, Read More Books track. **In development.**
+Built for the Sarvam Year-End Hackathon 2026, Read More Books track.
+
+<!-- TODO live link: **[Try it](https://YOUR-LINK)**. No sign-up needed. Allow the microphone when asked. -->
+<!-- TODO demo video: **[Watch the demo](https://YOUR-VIDEO)** -->
+
+## Why
+
+Finishing a book is one thing. Still having its ideas a week later is another. Highlights and summaries show you the answer again, so they can't tell you what you really kept.
+
+Kitaab Calling asks you to say it from memory, out loud, in the language you think in. It is for people who read in English but explain more easily in Hindi or Hinglish.
+
+## How it works
+
+1. **Read.** Snap a page of a paper book, or pick a page from a PDF. No book nearby? A page from Benjamin Franklin's autobiography is ready.
+2. **Talk.** The page is hidden and you talk to the book for up to three minutes. It listens first, asks about one idea you missed, explains it if it's gone, and asks where you could use it in your own life.
+3. **See what stayed.** Each idea is shown with the book's own words, marked by how you recalled it. If you said something it missed, correct it with a tap.
+4. **Get called back.** About two days later your book rings through a browser notification, between 9 AM and 9 PM India time. You tell it again without looking, and see both results side by side.
+
+Can't wait two days? Ask for a **one-minute preview** of the callback. It is stored separately from real two-day results.
+
+<!-- TODO reader results, only once real two-day callbacks are in. State how many people:
+## What readers kept
+N readers, one page each: X of Y ideas recalled right after reading, and Z of Y about two days later.
+-->
+
+## More than a quiz
+
+- **Honest marks.** "Remembered on your own" only counts what you said before the book pointed at anything. An idea that came back after a nudge is marked as that, and repeating what the book just explained doesn't count. There are no scores out of 10, and the book never says "wrong".
+- **Backed by the page.** Every idea needs an exact quote from the page. If the quote isn't there, the idea is dropped.
+- **Hear what slipped away.** After a call, the missed ideas can be spoken back in under a minute, in Hindi or English. Hindi lines are checked against the original idea, and one that fails twice is spoken in English instead.
+- **Books that point to each other.** If a new page teaches the same lesson as an idea you kept from another book, the book tells you just before goodbye. Books still waiting to call are never mentioned, because that would refresh the memory they're about to test.
+- **Your shelf.** Every page you've saved for a callback, what you recalled each time, and a button for the next page. Ideas stay hidden until the book has called.
+
+## Built with Sarvam
+
+| Product | What it does here | Code |
+|---|---|---|
+| **Voice Agents** | Holds the live call in the browser | [call-session.tsx](app/call-session.tsx), [agent-setup.md](docs/agent-setup.md) |
+| **Document AI** | Reads the text from a page photo | [pages/route.ts](app/api/pages/route.ts) |
+| **Sarvam 105B** | Finds the ideas worth remembering, writes the Hindi recap, and describes what two books share | [ideas.ts](lib/ideas.ts), [recap.ts](lib/recap.ts), [links.ts](lib/links.ts) |
+| **Prism** | Judges what you recalled, spots when the book gave something away, and checks recaps and links between books | [judge.ts](lib/judge.ts) |
+| **Bulbul v4 Flash** | Speaks the recap | [recap.ts](lib/recap.ts) |
+
+The app is Next.js and TypeScript, with Postgres for storage and Web Push for ringing.
 
 ## Run it
 
-You need Node.js 20.9 or later and a [Sarvam](https://www.sarvam.ai) API key.
+You need Node.js 20.9 or later and a [Sarvam](https://www.sarvam.ai) account with API keys.
 
-1. `npm install`
-2. Copy `.env.example` to `.env.local` and add your key.
-3. Create the voice agent with [docs/agent-setup.md](docs/agent-setup.md) and add its IDs.
-4. For notifications, run `npx web-push generate-vapid-keys` and fill in the rest of `.env.local`. Set `CALLBACK_DELAY_MINUTES=1` to test without waiting two days.
-5. `npm run dev`, then open http://localhost:3000
+1. Get the code and install it:
 
-Without a `DATABASE_URL`, callbacks are kept in a local `.data` folder.
+   ```sh
+   git clone https://github.com/rakshitdhawan07/sarvam-hackathon.git
+   cd sarvam-hackathon
+   npm install
+   ```
 
-## Photos and PDFs
+2. Copy `.env.example` to `.env.local` and set `SARVAM_API_KEY`.
+3. Create the voice agent by following [docs/agent-setup.md](docs/agent-setup.md). Add its three IDs, and the separate `SARVAM_VOICE_API_KEY`, to `.env.local`.
+4. Set `CRON_SECRET` to any long random text. Calls won't start without it.
+5. Run `npm run dev` and open http://localhost:3000
 
-Snap a page, or choose a PDF and flip to the page you read. The PDF opens in your browser, and only a picture of the page you pick is sent. Scanned PDFs work too. Password-locked ones don't.
+Without a `DATABASE_URL`, everything is kept in a local `.data` folder, so you don't need a database to try it.
 
-## The second call
+**To test ringing:** run `npx web-push generate-vapid-keys`, put both keys in `.env.local`, and set `VAPID_SUBJECT` to a `mailto:` or `https://` address. Set `CALLBACK_DELAY_MINUTES=1` to skip the two-day wait, then restart the app. Once a book is due, ring it with `node --env-file=.env.local scripts/ring-due.mjs`.
 
-The book gets private notes on which ideas you missed the first time. It listens first, then asks about one of those, explains it if it's gone, and ends by asking where you could use it in your own life. An idea only counts if you say it before the book explains it. A one-minute preview shows the whole loop, and is stored separately from real two-day results.
-
-After any call, the reader can hear the ideas that slipped away in under a minute, in the language they used. Sarvam-105B puts them into everyday Hindi, Prism checks that each line still says the same thing, and Bulbul v4 Flash speaks them. A line that fails the check twice is spoken in English instead. Recaps aren't stored.
-
-Books can also point to each other. If an idea on the new page teaches the same lesson as one you still remembered when another book called back, the book tells you just before it says goodbye. Prism compares the ideas and most pages have no link. A book that hasn't called back yet is never mentioned, because that would refresh the memory its callback is there to test.
-
-**Your shelf** on the home page keeps every book you've talked to: what you recalled right after reading, what you recalled on the callback, and a button to read the next page. A waiting page shows its score but hides its ideas until it has called.
+**To deploy:** set the same variables plus `DATABASE_URL`, and have a scheduler call `/api/cron/due` every few minutes with the header `Authorization: Bearer <CRON_SECRET>`.
 
 ## Check the parts
 
-With the app running:
+Run these with the app running and `LIMITS_OFF=1` in `.env.local`, which only works in development. They use Sarvam credits.
 
-- `node scripts/test-prism.mjs`: does Prism judge Hinglish retellings well?
-- `node scripts/test-page.mjs photo.jpg`: can it read a phone photo of a page?
-- `node --env-file=.env.local scripts/ring-due.mjs`: ring every book that is due
+- `node scripts/test-prism.mjs`: compares Prism's marks with labelled Hindi, Hinglish and English retellings. Add `--calls` for just the 13 whole-call samples.
+- `node scripts/test-page.mjs photo.jpg`: reads a page photo and prints the ideas found.
 
 ## Limits
 
@@ -44,16 +83,26 @@ Calls cost credits, so every paid route checks limits first and refuses if it ca
 
 | Limit | Default |
 |---|---|
-| New calls per visitor | 2 in 24 hours. Calls that fail within 20 seconds don't count |
-| Callbacks | 2 tries per saved page, never blocked by the daily limit |
-| Previews | 2 in 24 hours. The book rings after a minute instead of two days |
+| New calls per visitor | 2 in 24 hours. Calls that end within 20 seconds don't count |
+| Pages read per visitor | 4 in 24 hours |
+| Callbacks | 2 tries per saved page in 24 hours, never blocked by the daily credit limit |
+| Previews | 2 in 24 hours |
 | Spoken recaps | 4 in 24 hours, only within an hour of a call |
-| Calls per network | 12 in 24 hours |
+| New calls per network | 12 in 24 hours |
 | Calls at once | 4 |
 | Credits | 200 a day and 700 in total (`DAILY_SPEND_LIMIT`, `SPEND_LIMIT`) |
 
-`node --env-file=.env.local scripts/spend.mjs` shows estimated use. `PAUSED=1` stops all calls. For the test scripts, set `LIMITS_OFF=1`, which only works in development.
+`node --env-file=.env.local scripts/spend.mjs` shows estimated use. `PAUSED=1` stops all calls.
 
-## What is stored
+## Good to know
 
-The book's title, the ideas found on the page with their quotes, which ones you recalled, whether the callback was a one-minute preview, your browser's notification address, and a count of your calls against a scrambled network address that changes daily. This app does not store page photos, full page text, voice or transcripts. Sarvam processes the audio and page images.
+- Calls are designed for English, Hindi and Hinglish.
+- On iPhone and iPad, books can only ring if the app is added to the Home Screen.
+- There are no accounts. Your shelf belongs to the browser you used.
+- Scanned PDFs work. Password-locked ones don't.
+
+## Privacy
+
+**Stored:** the book's title, where the page is, the ideas found with their quotes, which ones you recalled, whether the callback was a preview, your browser's notification address, a random ID for your browser, and a record of your usage against a scrambled network address that changes daily.
+
+**Not stored by this app:** page photos, full page text, your voice, transcripts and recaps. A PDF opens on your device, and only a picture of the page you pick is sent. Sarvam processes the audio, page images and text.
