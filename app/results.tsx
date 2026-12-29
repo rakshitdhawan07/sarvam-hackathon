@@ -1,14 +1,8 @@
 import type { ReactNode } from "react";
-import type { JudgedIdea, Line, Link, Mark, Page } from "@/lib/types";
+import { MARK_LABEL } from "@/lib/marks";
+import type { JudgedIdea, Line, Link, Page } from "@/lib/types";
 import Bubbles from "./bubbles";
 import Recap from "./recap";
-
-const MARK_LABEL: Record<Mark, string> = {
-  remembered: "Remembered on your own",
-  nudged: "Came back with a nudge",
-  unsure: "Not sure I heard this",
-  not_mentioned: "Didn't come up",
-};
 
 type Props = {
   page: Page;

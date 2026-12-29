@@ -91,7 +91,7 @@ export default function AnswerScreen({ id, page, first, done, preview }: Props) 
               <button className="button primary" onClick={start}><PhoneIcon />Answer</button>
             </div>
           </Scene>
-          {full && <SampleCall />}
+          {full && <SampleCall marked={false} />}
         </>
       )}
       after={(marks) => (

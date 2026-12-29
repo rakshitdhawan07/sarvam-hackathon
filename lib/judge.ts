@@ -83,6 +83,9 @@ async function areOpenPrompts(lines: string[]) {
   );
 }
 
+/** The reader spoke over the book before it got anywhere, like "वैसे, जब उन्होंने". */
+const cutOff = (text: string) => !/[.?!।…]["'”’)]*$/.test(text.trim()) && text.trim().split(/\s+/).length <= 3;
+
 /**
  * Index of the first thing the book said that points at the page's content.
  * Everything the reader said before it is unaided.
@@ -90,15 +93,32 @@ async function areOpenPrompts(lines: string[]) {
 async function firstNudge(lines: Line[]) {
   // The app writes the greeting, so it can't be a hint. Usually it isn't in the transcript at all.
   const isGreeting = (line: Line, i: number) => i === 0 && /\bAI voice\b/i.test(line.text);
-  const spoken = lines.flatMap((line, i) => (line.who === "book" && !isGreeting(line, i) ? [{ i, text: line.text }] : []));
+  const spoken = lines.flatMap((line, i) => (line.who === "book" && !isGreeting(line, i) && !cutOff(line.text) ? [{ i, text: line.text }] : []));
   if (!spoken.length) return lines.length;
   const checked = spoken.slice(0, MAX_BOOK_LINES);
   const open = await areOpenPrompts(checked.map(({ text }) => text));
   return checked.find((_, k) => !open[k])?.i ?? spoken[MAX_BOOK_LINES]?.i ?? lines.length;
 }
 
-/** How sure Prism must be that the book's line told the reader an idea. */
-const TOLD_AT = 0.6;
+/** Either question alone confuses some strong hints with giveaways. Added up, the two kinds sat clearly apart. */
+const TOLD_AT = 0.9;
+const TOLD_CHECKS = [
+  {
+    ask: (idea: string) => `Does the line itself state this idea: "${idea}"`,
+    criteria: {
+      true: "The line tells the reader the main point of the idea.",
+      false: "The line only asks or hints about it, or is about something else.",
+    },
+  },
+  {
+    ask: (idea: string) => `The idea is: "${idea}" After hearing only this line, has the reader already been told the whole idea?`,
+    criteria: {
+      true: "The line gives the idea's full main point, so the reader could just repeat it.",
+      false:
+        "The line asks an open question, such as what he did or how, or gives part of the idea and leaves the key action for the reader to say, or is about something else.",
+    },
+  },
+];
 
 /**
  * For each idea, the index of the book's line that gave it away, or the end of the call.
@@ -113,21 +133,21 @@ async function toldAt(lines: Line[], from: number, ideas: Idea[]): Promise<Recor
     {},
     Object.fromEntries(
       checked.flatMap(({ text }, k) =>
-        ideas.map(({ statement }, n) => [
-          `line_${k}_${n}`,
-          {
-            type: "noul" as const,
-            instructions: `A book says this to its reader in English, Hindi or Hinglish: "${text}" Does the line itself state this idea: "${statement}"`,
-            criteria: {
-              true: "The line tells the reader the main point of the idea.",
-              false: "The line only asks or hints about it, or is about something else.",
+        ideas.flatMap(({ statement }, n) =>
+          TOLD_CHECKS.map(({ ask, criteria }, c) => [
+            `line_${k}_${n}_${c}`,
+            {
+              type: "noul" as const,
+              instructions: `A book says this to its reader in English, Hindi or Hinglish: "${text}" ${ask(statement)}`,
+              criteria,
             },
-          },
-        ]),
+          ]),
+        ),
       ),
     ),
   );
-  return Object.fromEntries(ideas.map(({ id }, n) => [id, checked.find((_, k) => told[`line_${k}_${n}`] >= TOLD_AT)?.i ?? end]));
+  const gaveAway = (k: number, n: number) => TOLD_CHECKS.reduce((sum, _, c) => sum + told[`line_${k}_${n}_${c}`], 0) >= TOLD_AT;
+  return Object.fromEntries(ideas.map(({ id }, n) => [id, checked.find((_, k) => gaveAway(k, n))?.i ?? end]));
 }
 
 function markFor(unaided: number, whole: number): Mark {

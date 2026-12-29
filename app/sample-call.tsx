@@ -1,24 +1,40 @@
-import type { Line } from "@/lib/types";
+import { demo } from "@/lib/demo";
+import { MARK_LABEL } from "@/lib/marks";
+import { sample } from "@/lib/sample";
 import Bubbles from "./bubbles";
 
-/** From a real test call on 26 Dec 2026, in which a generated voice played the reader. */
-const LINES: Line[] = [
-  { who: "reader", text: "Franklin को Spectator की writing बहुत पसंद आई। उसने हर sentence के छोटे notes बनाए और कुछ दिन के लिए side में रख दिए।" },
-  { who: "book", text: "अच्छा, और कुछ याद है आपको?" },
-  { who: "reader", text: "नहीं, बस इतना ही याद है।" },
-  { who: "book", text: "वैसे, notes बनाने के बाद उन्होंने उन essays को फिर से लिखने के लिए क्या किया था?" },
-  { who: "reader", text: "शायद उसने बिना किताब देखे अपने शब्दों में दोबारा लिखा।" },
-  { who: "book", text: "हाँ, बिल्कुल सही। उन्होंने बिना किताब देखे essays को अपने शब्दों में दोबारा लिखा और फिर अपनी गलतियाँ सुधारने के लिए उन्हें original के साथ compare किया।" },
-];
-
-export default function SampleCall() {
+/** A whole first call without a microphone: hear it, read it, then see how it was marked. */
+export default function SampleCall({ marked = true }: { marked?: boolean }) {
   return (
-    <section className="sample" id="sample" aria-labelledby="sample-title">
-      <div className="sample-intro">
-        <h2 id="sample-title">Here&apos;s how a call goes</h2>
-        <p>From a real test call, with a computer voice playing the reader.</p>
-      </div>
-      <div className="bubbles"><Bubbles lines={LINES} /></div>
-    </section>
+    <>
+      <section className="sample" id="sample" aria-labelledby="sample-title">
+        <div className="sample-intro">
+          <h2 id="sample-title">Hear how a call goes</h2>
+          <p>A real call about Franklin&apos;s page, with a computer voice playing the reader. Long pauses are shortened.</p>
+          <audio controls preload="none" src="/sample-call.mp3" aria-label="Recording of the sample call" />
+        </div>
+        <div className="bubbles"><Bubbles lines={sample.lines} /></div>
+      </section>
+      {marked && (
+        <section className="sample" aria-labelledby="sample-marks-title">
+          <div className="sample-intro">
+            <h2 id="sample-marks-title">What stayed, after that call</h2>
+            <p>Only what came back before the book helped counts as remembered.</p>
+          </div>
+          <ul className="ideas">
+            {sample.marks.map(({ id, mark }, i) => {
+              const idea = demo.ideas.find((x) => x.id === id)!;
+              return (
+                <li key={id} data-mark={mark} style={{ "--i": i } as React.CSSProperties}>
+                  <strong className="mark">{MARK_LABEL[mark]}</strong>
+                  <p className="statement">{idea.statement}</p>
+                  <p className="quote"><span>&ldquo;{idea.quote}&rdquo;</span></p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }

@@ -4,7 +4,7 @@
 
 Built for the Sarvam Year-End Hackathon 2026, Read More Books track.
 
-**[Try it live](https://sarvam-hackathon-six.vercel.app)**. No sign-up needed. Allow the microphone when asked.
+**[Try it live](https://sarvam-hackathon-six.vercel.app)**. No sign-up needed. Allow the microphone when asked, or [hear a sample call](https://sarvam-hackathon-six.vercel.app/#sample) without one.
 <!-- TODO demo video: **[Watch the demo](https://YOUR-VIDEO)** -->
 
 ## Why
@@ -34,6 +34,18 @@ N readers, one page each: X of Y ideas recalled right after reading, and Z of Y 
 - **Hear what slipped away.** After a call, the missed ideas can be spoken back in under a minute, in Hindi or English. Hindi lines are checked against the original idea, and one that fails twice is spoken in English instead.
 - **Books that point to each other.** If a new page teaches the same lesson as an idea you kept from another book, the book tells you just before goodbye. Books still waiting to call are never mentioned, because that would refresh the memory they're about to test.
 - **Your shelf.** Every page you've saved for a callback, what you recalled each time, and a button for the next page. Ideas stay hidden until the book has called.
+
+## Does it judge fairly?
+
+Being told you forgot something you just said is the fastest way to lose trust, so this was tested with labelled answers in Hindi, Hinglish and English. Run on 29 Dec 2026:
+
+| Test | Result |
+|---|---|
+| 32 short retellings, 128 marks | 119 right, 9 "not sure", **0 wrong** |
+| 12 of those that were never used for tuning, 48 marks | 47 right, 1 "not sure", **0 wrong** |
+| 15 whole calls, with hints, pauses and giveaways | **14 of 15** marked exactly as labelled. The other gave credit for an idea we had labelled "not sure" |
+
+When it isn't sure, it asks you instead of guessing. These are small sets we labelled ourselves. They are in [samples](samples), and [Check the parts](#check-the-parts) shows how to repeat them.
 
 ## Built with Sarvam
 
@@ -74,7 +86,7 @@ Without a `DATABASE_URL`, everything is kept in a local `.data` folder, so you d
 
 Run these with the app running and `LIMITS_OFF=1` in `.env.local`, which only works in development. They use Sarvam credits.
 
-- `node scripts/test-prism.mjs`: compares Prism's marks with labelled Hindi, Hinglish and English retellings. Add `--calls` for just the 13 whole-call samples.
+- `node scripts/test-prism.mjs`: compares Prism's marks with labelled Hindi, Hinglish and English retellings. Add `--calls` for just the 15 whole-call samples.
 - `node scripts/test-page.mjs photo.jpg`: reads a page photo and prints the ideas found.
 
 ## Limits
@@ -83,12 +95,12 @@ Calls cost credits, so every paid route checks limits first and refuses if it ca
 
 | Limit | Default |
 |---|---|
-| New calls per visitor | 2 in 24 hours. Calls that end within 20 seconds don't count |
-| Pages read per visitor | 4 in 24 hours |
+| New calls per visitor | 4 in 24 hours. Calls that end within 20 seconds don't count |
+| Pages read per visitor | 6 in 24 hours |
 | Callbacks | 2 tries per saved page in 24 hours, never blocked by the daily credit limit |
 | Previews | 2 in 24 hours |
 | Spoken recaps | 4 in 24 hours, only within an hour of a call |
-| New calls per network | 12 in 24 hours |
+| New calls per network | 40 in 24 hours |
 | Calls at once | 4 |
 | Credits | 200 a day and 700 in total (`DAILY_SPEND_LIMIT`, `SPEND_LIMIT`) |
 

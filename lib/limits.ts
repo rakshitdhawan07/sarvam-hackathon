@@ -9,13 +9,13 @@ const CALL_PER_MINUTE = 3.5;
 const MAX_CALL_MINUTES = 3;
 const PAGE = 1.5;
 
-/** Most uses per visitor and per network in 24 hours. */
+/** Most uses per visitor and per network in 24 hours. An office or college shares one network. */
 const MAX: Record<Kind, { visitor: number; network: number }> = {
-  call: { visitor: 2, network: 12 },
-  callback: { visitor: 2, network: 12 }, // per saved page
-  page: { visitor: 4, network: 24 },
-  judge: { visitor: 8, network: 48 },
-  recap: { visitor: 4, network: 24 },
+  call: { visitor: 4, network: 40 },
+  callback: { visitor: 2, network: 40 }, // per saved page
+  page: { visitor: 6, network: 60 },
+  judge: { visitor: 12, network: 120 },
+  recap: { visitor: 4, network: 40 },
 };
 
 const REASONS: Record<Refusal, string> = {

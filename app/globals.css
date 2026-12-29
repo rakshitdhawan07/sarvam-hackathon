@@ -152,6 +152,9 @@ a { color: inherit; text-underline-offset: 4px; }
 .sample { display: grid; gap: 32px; max-width: 1360px; margin: 0 auto; padding: 64px var(--gutter) 96px; }
 .sample h2, .said h2 { font-size: clamp(40px, 5vw, 64px); font-stretch: 75%; color: var(--cloth); }
 .sample-intro p { margin-top: 16px; max-width: 24em; color: var(--soft); }
+.sample + .sample { padding-top: 0; }
+.sample .ideas { align-self: start; }
+.sample-intro audio { width: 100%; max-width: 360px; margin-top: 24px; }
 .foot { padding: 32px var(--gutter); background: var(--cloth-deep); color: var(--mint); font-size: 16px; }
 .foot p { max-width: 1200px; margin: 0 auto; }
 

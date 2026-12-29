@@ -154,7 +154,7 @@ export default function CallScreen({ shelf }: { shelf: ShelfBook[] }) {
                 {/* While a PDF is open, the message shows beside the page instead. */}
                 {error && !picking
                   ? <p className="error" role="alert">{error}</p>
-                  : <p className="hint">Reading a PDF? Choose it here too. Only the page you pick leaves your device.{!own && " No book nearby? Try this page."}</p>}
+                  : <p className="hint">Reading a PDF? Choose it here too. Only the page you pick leaves your device.{!own && <> No book nearby? Try this page. Can&apos;t talk now? <a href="#sample">Hear a sample call</a>.</>}</p>}
               </div>
               <div className="open-book" ref={sheet} data-busy={busy}>
                 {/* A new key plays the cover opening again for a new page. */}
